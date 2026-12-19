@@ -71,6 +71,14 @@
                     <i class="bi bi-box-arrow-in-right me-1"></i> เข้าสู่ระบบ
                 </button>
             </div>
+
+            <div class="text-center mt-2">
+                <span class="text-muted small">ต้องการเปลี่ยนรหัสผ่าน? </span>
+                <a href="change_password.jsp" class="text-decoration-none small fw-semibold text-primary">
+                    เปลี่ยนรหัสผ่าน
+                </a>
+            </div>
+            
         </form>
 
     </div>
