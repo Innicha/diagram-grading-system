@@ -140,138 +140,8 @@ public class DBConnection {
             stmt.executeUpdate(createAlgorithmSubmissionsTable);
             System.out.println("Algorithm submissions table checked successfully.");
 
-            // 5. ER Diagram Answers Table
-            // เก็บข้อมูลเฉลยต้นฉบับ โครงสร้างตาราง ความสัมพันธ์ และเกณฑ์คะแนน
-            String createERDiagramAnswersTable =
-                    "CREATE TABLE IF NOT EXISTS er_diagram_answers ("
-                    + "question_id INT PRIMARY KEY, "
-                    + "answer_data LONGTEXT NOT NULL, "
-                    + "answer_text TEXT NULL, "
-                    + "expected_schema LONGTEXT NULL, "
-                    + "expected_relationships LONGTEXT NULL, "
-                    + "rubric_data LONGTEXT NULL, "
-                    + "answer_version INT NOT NULL DEFAULT 1, "
-                    + "max_score DECIMAL(7,2) NOT NULL DEFAULT 0, "
-                    + "created_by INT NULL, "
-                    + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
-                    + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP "
-                    + "ON UPDATE CURRENT_TIMESTAMP, "
-                    + "CONSTRAINT fk_er_answers_question "
-                    + "FOREIGN KEY (question_id) "
-                    + "REFERENCES questions(id) "
-                    + "ON DELETE CASCADE ON UPDATE CASCADE"
-                    + ") ENGINE=InnoDB;";
 
-            stmt.executeUpdate(createERDiagramAnswersTable);
-            System.out.println("ER diagram answers table created successfully.");
-
-
-            // 6. ER Diagram Submissions Table
-            // เก็บคำตอบนักศึกษา คะแนน และสถานะการตรวจ
-            String createERDiagramSubmissionsTable =
-                    "CREATE TABLE IF NOT EXISTS er_diagram_submissions ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "question_id INT NOT NULL, "
-                    + "student_id INT NOT NULL, "
-                    + "answer_data LONGTEXT NOT NULL, "
-                    + "parsed_data LONGTEXT NULL, "
-                    + "answer_version INT NULL, "
-                    + "score DECIMAL(7,2) NULL, "
-                    + "table_score DECIMAL(7,2) NULL, "
-                    + "relationship_score DECIMAL(7,2) NULL, "
-                    + "max_score DECIMAL(7,2) NULL, "
-                    + "grading_details LONGTEXT NULL, "
-                    + "feedback TEXT NULL, "
-                    + "attempt_no INT NOT NULL DEFAULT 1, "
-                    + "status ENUM('SUBMITTED','GRADING','GRADED','ERROR') "
-                    + "NOT NULL DEFAULT 'SUBMITTED', "
-                    + "graded_at DATETIME NULL, "
-                    + "graded_by INT NULL, "
-                    + "submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
-                    + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP "
-                    + "ON UPDATE CURRENT_TIMESTAMP, "
-                    + "CONSTRAINT fk_er_submissions_question "
-                    + "FOREIGN KEY (question_id) "
-                    + "REFERENCES questions(id) "
-                    + "ON DELETE CASCADE ON UPDATE CASCADE, "
-                    + "CONSTRAINT fk_er_submissions_student "
-                    + "FOREIGN KEY (student_id) "
-                    + "REFERENCES users(id) "
-                    + "ON DELETE CASCADE ON UPDATE CASCADE, "
-                    + "UNIQUE KEY unique_er_submission_attempt "
-                    + "(question_id, student_id, attempt_no), "
-                    + "INDEX idx_er_submission_student_question "
-                    + "(student_id, question_id)"
-                    + ") ENGINE=InnoDB;";
-
-            stmt.executeUpdate(createERDiagramSubmissionsTable);
-            System.out.println("ER diagram submissions table created successfully.");
-
-
-            // 7. ER Grading Criteria Table
-            // เก็บเกณฑ์ตรวจและคะแนนเต็มของแต่ละองค์ประกอบ
-            String createERGradingCriteriaTable =
-                    "CREATE TABLE IF NOT EXISTS er_grading_criteria ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "question_id INT NOT NULL, "
-                    + "criterion_key VARCHAR(100) NOT NULL, "
-                    + "criterion_type ENUM("
-                    + "'ENTITY','ATTRIBUTE','PRIMARY_KEY',"
-                    + "'FOREIGN_KEY','RELATIONSHIP','CARDINALITY'"
-                    + ") NOT NULL, "
-                    + "description VARCHAR(500) NULL, "
-                    + "reference_key VARCHAR(100) NULL, "
-                    + "max_score DECIMAL(7,2) NOT NULL DEFAULT 0, "
-                    + "is_required TINYINT(1) NOT NULL DEFAULT 1, "
-                    + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
-                    + "UNIQUE KEY uq_er_criterion "
-                    + "(question_id, criterion_key), "
-                    + "CONSTRAINT fk_er_criteria_question "
-                    + "FOREIGN KEY (question_id) "
-                    + "REFERENCES questions(id) "
-                    + "ON DELETE CASCADE ON UPDATE CASCADE"
-                    + ") ENGINE=InnoDB;";
-
-            stmt.executeUpdate(createERGradingCriteriaTable);
-            System.out.println("ER grading criteria table created successfully.");
-
-
-            // 8. ER Grading Results Table
-            // เก็บผลตรวจรายองค์ประกอบของคำตอบนักศึกษา
-            String createERGradingResultsTable =
-                    "CREATE TABLE IF NOT EXISTS er_grading_results ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "submission_id INT NOT NULL, "
-                    + "criterion_id INT NULL, "
-                    + "component_type VARCHAR(30) NOT NULL, "
-                    + "student_component_key VARCHAR(100) NULL, "
-                    + "expected_value TEXT NULL, "
-                    + "actual_value TEXT NULL, "
-                    + "result_status ENUM("
-                    + "'CORRECT','INCORRECT','MISSING','EXTRA'"
-                    + ") NOT NULL, "
-                    + "earned_score DECIMAL(7,2) NOT NULL DEFAULT 0, "
-                    + "max_score DECIMAL(7,2) NOT NULL DEFAULT 0, "
-                    + "feedback TEXT NULL, "
-                    + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
-                    + "CONSTRAINT fk_er_result_submission "
-                    + "FOREIGN KEY (submission_id) "
-                    + "REFERENCES er_diagram_submissions(id) "
-                    + "ON DELETE CASCADE ON UPDATE CASCADE, "
-                    + "CONSTRAINT fk_er_result_criterion "
-                    + "FOREIGN KEY (criterion_id) "
-                    + "REFERENCES er_grading_criteria(id) "
-                    + "ON DELETE SET NULL ON UPDATE CASCADE, "
-                    + "INDEX idx_er_result_submission (submission_id), "
-                    + "INDEX idx_er_result_criterion (criterion_id)"
-                    + ") ENGINE=InnoDB;";
-
-            stmt.executeUpdate(createERGradingResultsTable);
-            System.out.println("ER grading results table created successfully.");
-
-
-            
-            // 7. Student Questions Table
+            // 5. Student Questions Table
             String createStudentQuestionsTable =
                     "CREATE TABLE IF NOT EXISTS student_questions ("
                     + "id INT AUTO_INCREMENT PRIMARY KEY, "
@@ -305,6 +175,76 @@ public class DBConnection {
 
             stmt.executeUpdate(createStudentQuestionsTable);
             System.out.println("Student questions table checked successfully.");
+
+            // 6. ER Diagram Answers Table
+            String createErDiagramAnswersTable =
+                    "CREATE TABLE IF NOT EXISTS er_diagram_answers ("
+                    + "id INT AUTO_INCREMENT PRIMARY KEY, "
+                    + "question_id INT NOT NULL, "
+                    + "answer_data LONGTEXT NULL, "
+                    + "grading_criteria LONGTEXT NULL, "
+                    + "max_score DECIMAL(6,2) NOT NULL DEFAULT 0.00, " 
+                    + "pdf_file VARCHAR(255) NULL, "
+                    + "created_by INT NULL, "
+                    + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+                    + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP "
+                    + "ON UPDATE CURRENT_TIMESTAMP, "
+
+                    // Foreign Key: โจทย์ (1 โจทย์มี 1 เฉลย)
+                    + "CONSTRAINT fk_er_diagram_answers_question "
+                    + "FOREIGN KEY (question_id) "
+                    + "REFERENCES questions(id) "
+                    + "ON DELETE CASCADE ON UPDATE CASCADE, "
+
+                    // Foreign Key: อาจารย์ผู้สร้างเฉลย
+                    + "CONSTRAINT fk_er_diagram_answers_creator "
+                    + "FOREIGN KEY (created_by) "
+                    + "REFERENCES users(id) "
+                    + "ON DELETE SET NULL ON UPDATE CASCADE, "
+
+                    + "UNIQUE KEY unique_er_diagram_answer (question_id)"
+                    + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"; // <-- เพิ่ม CHARSET=utf8mb4
+
+            stmt.executeUpdate(createErDiagramAnswersTable);
+            System.out.println("ER diagram answers table checked successfully.");
+
+            // 7. ER Diagram Submissions Table
+            String createErDiagramSubmissionsTable =
+                    "CREATE TABLE IF NOT EXISTS er_diagram_submissions ("
+                    + "id INT AUTO_INCREMENT PRIMARY KEY, "
+                    + "question_id INT NOT NULL, "
+                    + "student_id INT NOT NULL, "
+                    + "attempt_no INT NOT NULL DEFAULT 1, "
+                    + "answer_data LONGTEXT NULL, "
+                    + "score DECIMAL(6,2) NULL, " // <-- แก้จาก INT เป็น DECIMAL(6,2)
+                    + "max_score DECIMAL(6,2) NOT NULL DEFAULT 0.00, " // <-- แก้จาก INT เป็น DECIMAL(6,2)
+                    + "status ENUM('SUBMITTED', 'GRADED') "
+                    + "NOT NULL DEFAULT 'SUBMITTED', "
+                    + "submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+                    + "graded_at DATETIME NULL, "
+                    + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+                    + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP "
+                    + "ON UPDATE CURRENT_TIMESTAMP, "
+
+                    // Foreign Key: โจทย์
+                    + "CONSTRAINT fk_er_diagram_submissions_question "
+                    + "FOREIGN KEY (question_id) "
+                    + "REFERENCES questions(id) "
+                    + "ON DELETE CASCADE ON UPDATE CASCADE, "
+
+                    // Foreign Key: นักศึกษา
+                    + "CONSTRAINT fk_er_diagram_submissions_student "
+                    + "FOREIGN KEY (student_id) "
+                    + "REFERENCES users(id) "
+                    + "ON DELETE CASCADE ON UPDATE CASCADE, "
+
+                    // ป้องกันการบันทึกครั้งที่ส่งซ้ำซ้อนในโจทย์และนักศึกษาคนเดียวกัน
+                    + "UNIQUE KEY unique_er_diagram_submission "
+                    + "(question_id, student_id, attempt_no)"
+                    + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"; // <-- เพิ่ม CHARSET=utf8mb4
+
+            stmt.executeUpdate(createErDiagramSubmissionsTable);
+            System.out.println("ER diagram submissions table checked successfully.");
 
 
             System.out.println("All database tables checked successfully.");

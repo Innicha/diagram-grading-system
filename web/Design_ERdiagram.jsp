@@ -14,132 +14,34 @@
 
 <!-- Stylesheets -->
 <link rel="stylesheet" href="css/pages/CenterLayout.css">
-<link rel="stylesheet" href="css/pages/ERdiagram.css">
+<link rel="stylesheet" href="css/pages/ERdiagram.css?v=2">
 
-<mytag:check_login /> 
+<mytag:check_login />
 
 <%
-    String Link = request.getAttribute("Loadfile5") != null ? request.getAttribute("Loadfile5").toString() : ""; 
+    String qIdParam = request.getParameter("questionId");
+    if (qIdParam == null || qIdParam.trim().isEmpty()) {
+        qIdParam = request.getParameter("id");
+    }
+    if (qIdParam == null || qIdParam.trim().isEmpty()) {
+        qIdParam = request.getParameter("question_id");
+    }
+    String cleanQuestionId = (qIdParam == null) ? "" : qIdParam.replaceAll("[^0-9]", "");
 %>
 
-<style>
-    /* ปรับ Layout ให้เต็มหน้าจออัตโนมัติ */
-    html, body {
-        height: 100%;
-        margin: 0;
-        overflow: hidden; 
-    }
-    .main-container {
-        display: flex;
-        flex-direction: column;
-        height: 100vh;
-        padding: 20px;
-    }
-
-    #flowchart-wrapper {
-        display: flex !important;
-        flex-grow: 1 !important; 
-        border: 2px solid #cbd5e1 !important;
-        border-radius: 12px !important;
-        background: #fff !important;
-        overflow: hidden !important;
-        position: relative;
-        transition: all 0.3s ease;
-    }
-    
-    #flowchart-wrapper:fullscreen {
-        height: 100vh !important;
-        border: none !important;
-        border-radius: 0 !important;
-    }
-
-    .fc-sidebar {
-        width: 250px !important;
-        min-width: 250px !important;
-        border-right: 2px solid #cbd5e1 !important;
-        background-color: #f8fafc !important;
-        overflow-y: auto !important;
-        z-index: 10 !important;
-        padding: 15px;
-    }
-
-    .fc-canvas-container {
-        flex-grow: 1 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        position: relative !important;
-        overflow: hidden !important;
-    }
-
-    .fc-toolbar {
-        display: flex !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-        padding: 12px 20px !important;
-        background: #ffffff !important;
-        border-bottom: 2px solid #cbd5e1 !important;
-        z-index: 10 !important;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.03) !important;
-    }
-
-    .fc-scroll-area {
-        flex-grow: 1 !important;
-        overflow: auto !important;
-        position: relative !important;
-        background-color: #f1f5f9 !important;
-        background-image: radial-gradient(#cbd5e1 1px, transparent 1px) !important;
-        background-size: 20px 20px !important;
-    }
-
-    #fc-canvas {
-        width: 4000px !important;
-        height: 4000px !important;
-        position: relative !important;
-        background: transparent !important;
-    }
-
-    .fc-submit-area {
-        position: absolute !important;
-        bottom: 25px !important;
-        right: 25px !important;
-        z-index: 100 !important;
-    }
-
-    .fc-tool-line {
-        padding: 8px 15px;
-        margin-bottom: 5px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: 0.2s;
-        border: 1px solid #e2e8f0;
-        background: #fff;
-        color: #334155;
-        font-size: 14px;
-        text-align: left;
-    }
-    .fc-tool-line:hover { background: #f1f5f9; }
-    .fc-tool-line.active {
-        background: #eff6ff;
-        border-color: #3b82f6;
-        color: #1d4ed8;
-        font-weight: 600;
-    }
-</style>
-
 <div class="main-container">
-    
     <div class="page-header d-flex align-items-center justify-content-between mb-3">
         <h3 class="mb-0 fw-bold" style="color: #1e3a8a;">สร้าง ER Diagram</h3>
     </div>
 
-    <!-- ฟอร์มซ่อนไว้สำหรับส่งข้อมูล -->
+    <!-- ฟอร์มซ่อนไว้สำหรับส่งข้อมูลไปหน้า Process_ERdiagram.jsp -->
     <form action="Process_ERdiagram.jsp" method="POST" id="erDiagramForm" style="display: none;">
-        <input type="hidden" name="questionId" id="questionId" value="<%= request.getParameter("questionId") == null ? "" : request.getParameter("questionId").replaceAll("[^0-9]", "") %>">
+        <input type="hidden" name="questionId" id="questionId" value="<%= cleanQuestionId %>">
         <input type="hidden" name="erDiagramData" id="erDiagramData">
     </form>
 
     <div class="flowchart-wrapper" id="flowchart-wrapper">
-        
+
         <!-- แถบด้านซ้าย -->
         <div class="fc-sidebar">
             <div class="text-muted fw-bold small text-uppercase w-100 text-center mb-2">องค์ประกอบตาราง</div>
@@ -152,6 +54,10 @@
             <div class="fc-shape" data-type="attribute" draggable="true" ondragstart="fcDrag(event)">
                 <div class="fc-text-wrapper"><span class="fc-text">Attribute</span></div>
             </div>
+
+            <div class="fc-shape" data-type="compositeAttribute" draggable="true" ondragstart="fcDrag(event)">
+                <div class="fc-text-wrapper"><span class="fc-text">Composite</span></div>
+            </div>
             <div class="fc-shape" data-type="multiValuedAttribute" draggable="true" ondragstart="fcDrag(event)">
                 <div class="fc-text-wrapper"><span class="fc-text">Multi-valued</span></div>
             </div>
@@ -163,10 +69,13 @@
 
             <div class="text-muted fw-bold small text-uppercase w-100 text-center mb-2">คีย์หลักและคีย์นอก</div>
             <div class="fc-shape" data-type="primaryKey" draggable="true" ondragstart="fcDrag(event)">
-                <div class="fc-text-wrapper"><span class="fc-text"><u>PK_Attribute</u></span></div>
+                <div class="fc-text-wrapper"><span class="fc-text"><u>PK</u></span></div>
             </div>
-            <div class="fc-shape" data-type="foreignKey" draggable="true" ondragstart="fcDrag(event)">
-                <div class="fc-text-wrapper"><span class="fc-text">FK_Attribute</span></div>
+            <div class="fc-shape" data-type="foreignKey" data-unique="false" draggable="true" ondragstart="fcDrag(event)">
+                <div class="fc-text-wrapper"><span class="fc-text">FK</span></div>
+            </div>
+            <div class="fc-shape" data-type="foreignKey" data-unique="true" draggable="true" ondragstart="fcDrag(event)">
+                <div class="fc-text-wrapper"><span class="fc-text">FK(UNIQUE)</span></div>
             </div>
 
             <hr class="text-muted my-3">
@@ -220,26 +129,24 @@
 </div>
 
 <script>
-    let connections = []; 
+    let connections = [];
     let nodeSequence = 0;
-    let selectedNode = null; 
-    let selectedConnectionIndex = null; // เพิ่มตัวแปรจำว่าเลือกเส้นไหนอยู่
-    let isConnectMode = false; 
-    let currentLineType = null; 
+    let selectedNode = null;
+    let selectedConnectionIndex = null;
+    let isConnectMode = false;
+    let currentLineType = null;
 
-    // เพิ่มดักกดปุ่ม Delete ลบเส้น
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Delete' || e.key === 'Backspace') {
-            if (document.activeElement.isContentEditable) return; 
-            
+            if (document.activeElement.isContentEditable) return;
+
             if (selectedNode) {
-                e.preventDefault(); 
+                e.preventDefault();
                 connections = connections.filter(conn => conn.from !== selectedNode && conn.to !== selectedNode);
                 selectedNode.remove();
                 selectedNode = null;
-                drawLines(); 
+                drawLines();
             } else if (selectedConnectionIndex !== null) {
-                // ส่วนลบเส้นที่ถูกคลิก
                 e.preventDefault();
                 connections.splice(selectedConnectionIndex, 1);
                 selectedConnectionIndex = null;
@@ -251,7 +158,7 @@
     document.getElementById("fc-scroll-area").addEventListener('click', function(e) {
         if (e.target.id === 'fc-canvas' || e.target.id === 'fc-svg' || e.target.id === 'fc-scroll-area') {
             deselectNode();
-            deselectConnection(); // ยกเลิกการเลือกเส้นเมื่อกดพื้นที่ว่าง
+            deselectConnection();
         }
     });
 
@@ -265,7 +172,7 @@
             currentLineType = type;
             isConnectMode = true;
         }
-        
+
         document.querySelectorAll('.fc-tool-line').forEach(el => el.classList.remove('active'));
         if (currentLineType) {
             document.getElementById('tool-' + currentLineType).classList.add('active');
@@ -277,8 +184,8 @@
 
     function deselectNode() {
         if (selectedNode) {
-            selectedNode.style.boxShadow = ""; 
-            selectedNode.style.borderColor = ""; 
+            selectedNode.style.boxShadow = "";
+            selectedNode.style.borderColor = "";
             selectedNode = null;
         }
     }
@@ -299,36 +206,39 @@
     function fcAllowDrop(ev) { ev.preventDefault(); }
 
     function fcDrag(ev) {
-        ev.dataTransfer.setData("type", ev.target.getAttribute('data-type'));
-        let textElem = ev.target.querySelector('.fc-text');
-        ev.dataTransfer.setData("text", textElem ? textElem.innerText : "Text");
+        ev.dataTransfer.setData("type", ev.currentTarget.getAttribute('data-type') || "");
+        ev.dataTransfer.setData("unique", ev.currentTarget.getAttribute('data-unique') || "false");
     }
 
     function fcDrop(ev) {
         ev.preventDefault();
         const type = ev.dataTransfer.getData("type");
-        const text = ev.dataTransfer.getData("text");
+        const isUnique = ev.dataTransfer.getData("unique") === "true";
         const canvas = document.getElementById("fc-canvas");
 
         const newNode = document.createElement("div");
         newNode.className = "fc-shape fc-node";
         newNode.setAttribute("data-type", type);
+        newNode.setAttribute("data-unique", isUnique ? "true" : "false");
         newNode.setAttribute("data-node-id", "er-node-" + (++nodeSequence));
         newNode.style.position = "absolute";
         newNode.style.zIndex = "5";
-        newNode.innerHTML = `<div class="fc-text-wrapper"><span class="fc-text">${text}</span></div>`;
+        newNode.innerHTML = '<div class="fc-text-wrapper"><span class="fc-text"></span></div>';
 
         const rect = canvas.getBoundingClientRect();
         let offsetX = 55;
         let offsetY = 24;
         if (type === 'relationship' || type === 'identifyingRelationship') {
-            offsetX = 30; 
+            offsetX = 30;
+            offsetY = 30;
+        } else if (type === 'compositeAttribute') {
+            offsetX = 65;
             offsetY = 30;
         }
 
         newNode.style.left = (ev.clientX - rect.left - offsetX) + "px";
         newNode.style.top = (ev.clientY - rect.top - offsetY) + "px";
-        
+
         makeFcInteractive(newNode);
         canvas.appendChild(newNode);
     }
@@ -447,7 +357,7 @@
         connections.forEach((conn, index) => {
             const rect1 = conn.from.getBoundingClientRect();
             const rect2 = conn.to.getBoundingClientRect();
-            
+
             const x1 = rect1.left - canvasRect.left + (rect1.width / 2);
             const y1 = rect1.top - canvasRect.top + (rect1.height / 2);
             const x2 = rect2.left - canvasRect.left + (rect2.width / 2);
@@ -464,7 +374,7 @@
             line.setAttribute('y2', y2);
             line.setAttribute('stroke', strokeColor);
             line.setAttribute('stroke-width', strokeWidth);
-            line.style.pointerEvents = "stroke"; 
+            line.style.pointerEvents = "stroke";
             line.style.cursor = "pointer";
             line.onclick = (e) => { e.stopPropagation(); selectConnection(index); };
             svg.appendChild(line);
@@ -473,16 +383,16 @@
                 const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
                 const midX = (x1 + x2) / 2;
                 const midY = (y1 + y2) / 2;
-                
+
                 text.setAttribute('x', midX);
                 text.setAttribute('y', midY - 8);
                 text.setAttribute('text-anchor', 'middle');
                 text.setAttribute('fill', isSelected ? '#ff0000' : '#0284c7');
                 text.setAttribute('font-weight', 'bold');
-                text.setAttribute('font-size', '16px'); 
+                text.setAttribute('font-size', '16px');
                 text.textContent = conn.label;
                 text.style.textShadow = "2px 2px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff";
-                text.style.pointerEvents = "auto"; 
+                text.style.pointerEvents = "auto";
                 text.style.cursor = "pointer";
                 text.onclick = (e) => { e.stopPropagation(); selectConnection(index); };
                 svg.appendChild(text);
@@ -496,6 +406,7 @@
         const nodes = Array.from(canvas.querySelectorAll(".fc-node")).map(node => ({
             id: node.dataset.nodeId,
             type: node.dataset.type || "",
+            isUnique: node.dataset.unique === "true",
             text: (node.querySelector(".fc-text")?.textContent || "").trim(),
             x: parseFloat(node.style.left) || 0,
             y: parseFloat(node.style.top) || 0
@@ -519,13 +430,9 @@
     }
 
     function submitERDiagram() {
-        const questionId = document.getElementById("questionId").value.trim();
         const data = serializeERDiagram();
-
-        if (!questionId) {
-            alert("ไม่พบรหัสโจทย์ (questionId) กรุณาเปิดหน้านี้จากโจทย์ ER Diagram");
-            return;
-        }
+        const qId = document.getElementById("questionId").value.trim();
+        sessionStorage.setItem('er-diagram-draft-' + (qId || 'new'), JSON.stringify(data));
 
         if (data.nodes.length === 0) {
             alert("กรุณาวาด ER Diagram ก่อนบันทึก");
@@ -564,6 +471,8 @@
 
     function clearCanvasData() {
         if (confirm("ต้องการล้างกระดานและเริ่มวาดใหม่ทั้งหมดใช่หรือไม่?")) {
+            const qId = document.getElementById("questionId").value.trim();
+            sessionStorage.removeItem('er-diagram-draft-' + (qId || 'new'));
             location.reload();
         }
     }
@@ -572,10 +481,76 @@
         const textSpan = elmnt.querySelector(".fc-text");
         if (!textSpan) return;
         if (elmnt.getAttribute("data-type") !== "foreignKey") return;
+
+        const isUnique = elmnt.getAttribute("data-unique") === "true";
         let text = textSpan.textContent.trim();
-        text = text.replace(/\s*\(fk\)\s*$/i, "");
+        text = text.replace(/\s*\(fk(?:\s*,\s*unique)?\)\s*$/i, "").trim();
+
         if (text !== "") {
-            textSpan.textContent = text + " (fk)";
+            textSpan.textContent = isUnique ? (text + " (FK, UNIQUE)") : (text + " (FK)");
         }
     }
+
+    function restoreERDiagram() {
+    const qId = document.getElementById("questionId").value.trim();
+    const draftKey = 'er-diagram-draft-' + (qId || 'new');
+    const raw = sessionStorage.getItem(draftKey);
+    if (!raw) return;
+
+    try {
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.nodes) || data.nodes.length === 0) return;
+
+        const canvas = document.getElementById("fc-canvas");
+        const nodeElMap = new Map();
+        let maxSeq = 0;
+
+        // 1. สร้างกล่อง (Nodes) กลับมาตามตำแหน่งและข้อความเดิม
+        data.nodes.forEach(n => {
+            const newNode = document.createElement("div");
+            newNode.className = "fc-shape fc-node";
+            newNode.setAttribute("data-type", n.type || "entity");
+            newNode.setAttribute("data-unique", n.isUnique ? "true" : "false");
+            newNode.setAttribute("data-node-id", n.id);
+            newNode.style.position = "absolute";
+            newNode.style.zIndex = "5";
+            newNode.style.left = (n.x || 0) + "px";
+            newNode.style.top = (n.y || 0) + "px";
+            newNode.innerHTML = '<div class="fc-text-wrapper"><span class="fc-text"></span></div>';
+            newNode.querySelector('.fc-text').textContent = n.text || "";
+
+            makeFcInteractive(newNode);
+            canvas.appendChild(newNode);
+            nodeElMap.set(n.id, newNode);
+
+            const match = String(n.id || "").match(/(\d+)$/);
+            if (match) {
+                maxSeq = Math.max(maxSeq, parseInt(match[1], 10));
+            }
+        });
+
+        nodeSequence = maxSeq;
+
+        // 2. สร้างเส้นเชื่อม (Edges) กลับมา
+        connections = [];
+        (data.edges || []).forEach(e => {
+            const fromEl = nodeElMap.get(e.from);
+            const toEl = nodeElMap.get(e.to);
+            if (fromEl && toEl) {
+                connections.push({
+                    from: fromEl,
+                    to: toEl,
+                    label: e.label || ""
+                });
+            }
+        });
+
+        // 3. วาดเส้น SVG หลังจาก DOM จัดตำแหน่งเสร็จ
+        requestAnimationFrame(() => drawLines());
+    } catch (err) {
+        console.error("กู้คืนแผนภาพไม่สำเร็จ:", err);
+    }
+}
+
+window.addEventListener("DOMContentLoaded", restoreERDiagram);
 </script>

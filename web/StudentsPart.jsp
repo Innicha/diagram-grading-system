@@ -336,21 +336,21 @@
                             <div class="pdf-actions"
                                 style="display:flex; align-items:center; justify-content:center; gap:8px;">
 
-                                <% if (pdfFile != null && !pdfFile.trim().isEmpty()) { %>
-
-                                    <a href="<%= request.getContextPath() %>/<%= escapeHtml(pdfFile.replaceFirst("^/+", "")) %>"
+                                <% if (pdfFile != null && !pdfFile.trim().isEmpty()) {
+                                    String cleanPdf = pdfFile.trim().replaceFirst("^/+", "");
+                                    if (!cleanPdf.startsWith("uploads/")) {
+                                        cleanPdf = "uploads/" + cleanPdf;
+                                    }
+                                %>
+                                    <a href="<%= request.getContextPath() %>/<%= escapeHtml(cleanPdf) %>"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     title="ดูไฟล์ PDF"
                                     style="color:#dc3545; font-size:1.3rem;">
-
                                         <i class="bi bi-file-earmark-pdf-fill"></i>
                                     </a>
-
                                 <% } else { %>
-
                                     <span class="text-muted">ไม่มีไฟล์</span>
-
                                 <% } %>
 
                             </div>
@@ -438,8 +438,8 @@ function startQuestion(questionId, questionType) {
         page = "Design_Flowchart.jsp";
     } else if (questionType === "PSEUDOCODE") {
         page = "Design_Pseudocode.jsp";
-     } else if (questionType === "ER_DIAGRAM") {
-        page = "Design_ERDiagram.jsp";
+    } else if (questionType === "ER_DIAGRAM") {
+        page = "Design_ERdiagram.jsp";
     } else {
         alert("ไม่พบประเภทโจทย์นี้");
         return;
