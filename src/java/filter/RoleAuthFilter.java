@@ -18,15 +18,15 @@ import javax.servlet.http.HttpSession;
 @WebFilter("*.jsp")
 public class RoleAuthFilter implements Filter {
 
-    // หน้าที่เข้าได้โดยไม่ต้อง Login
-    private static final Set<String> PUBLIC_PAGES = new HashSet<>(Arrays.asList(
+// หน้าที่เข้าได้โดยไม่ต้อง Login
+    private static final Set<String> PUBLIC_PAGES = new HashSet<String>(Arrays.asList(
         "index.jsp",
         "check_login.jsp",
         "change_password.jsp"
     ));
 
-    // หน้าที่ Student เข้าได้ (หากมีไฟล์ .jsp สำหรับส่งคำตอบของนักศึกษา ให้เพิ่มชื่อไฟล์ที่นี่ด้วย)
-private static final Set<String> STUDENT_ALLOWED = new HashSet<>(Arrays.asList(
+    // หน้าที่ Student เข้าได้ 
+    private static final Set<String> STUDENT_ALLOWED = new HashSet<String>(Arrays.asList(
         "index.jsp",
         "check_login.jsp",
         "change_password.jsp",
@@ -34,6 +34,7 @@ private static final Set<String> STUDENT_ALLOWED = new HashSet<>(Arrays.asList(
         "Design_Flowchart.jsp",
         "Design_Pseudocode.jsp",
         "Design_ERdiagram.jsp"
+        // "Process_ERdiagram.jsp"
     ));
 
     @Override
