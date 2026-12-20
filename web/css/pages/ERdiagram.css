@@ -147,12 +147,21 @@ body::-webkit-scrollbar-thumb:hover {
 .fc-shape[data-type="entity"] {
     border-radius: 8px;
 }
+
 .fc-shape[data-type="attribute"],
 .fc-shape[data-type="primaryKey"],
 .fc-shape[data-type="foreignKey"] {
-    border-radius: 50px;
+    border-radius: 50px !important;
     width: 100px;
     height: 46px;
+}
+
+.fc-shape[data-type="compositeAttribute"] {
+    border-radius: 50px !important;
+    width: auto !important;
+    min-width: 110px;
+    height: 46px;
+    padding: 0 14px;
 }
 .fc-shape[data-type="relationship"] {
     width: 58px !important;
@@ -337,3 +346,105 @@ body::-webkit-scrollbar-thumb:hover {
     margin-left: auto;
     flex-shrink: 0;
 }
+
+    html, body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden; 
+    }
+    .main-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        padding: 20px;
+    }
+
+    #flowchart-wrapper {
+        display: flex !important;
+        flex-grow: 1 !important; 
+        border: 2px solid #cbd5e1 !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+        overflow: hidden !important;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+    
+    #flowchart-wrapper:fullscreen {
+        height: 100vh !important;
+        border: none !important;
+        border-radius: 0 !important;
+    }
+
+    .fc-sidebar {
+        width: 250px !important;
+        min-width: 250px !important;
+        border-right: 2px solid #cbd5e1 !important;
+        background-color: #f8fafc !important;
+        overflow-y: auto !important;
+        z-index: 10 !important;
+        padding: 15px;
+    }
+
+    .fc-canvas-container {
+        flex-grow: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    .fc-toolbar {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 12px 20px !important;
+        background: #ffffff !important;
+        border-bottom: 2px solid #cbd5e1 !important;
+        z-index: 10 !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.03) !important;
+    }
+
+    .fc-scroll-area {
+        flex-grow: 1 !important;
+        overflow: auto !important;
+        position: relative !important;
+        background-color: #f1f5f9 !important;
+        background-image: radial-gradient(#cbd5e1 1px, transparent 1px) !important;
+        background-size: 20px 20px !important;
+    }
+
+    #fc-canvas {
+        width: 4000px !important;
+        height: 4000px !important;
+        position: relative !important;
+        background: transparent !important;
+    }
+
+    .fc-submit-area {
+        position: absolute !important;
+        bottom: 25px !important;
+        right: 25px !important;
+        z-index: 100 !important;
+    }
+
+    .fc-tool-line {
+        padding: 8px 15px;
+        margin-bottom: 5px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #334155;
+        font-size: 14px;
+        text-align: left;
+    }
+    .fc-tool-line:hover { background: #f1f5f9; }
+    .fc-tool-line.active {
+        background: #eff6ff;
+        border-color: #3b82f6;
+        color: #1d4ed8;
+        font-weight: 600;
+    }
+

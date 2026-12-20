@@ -381,7 +381,7 @@
                                         || "PSEUDOCODE".equals(questionType)) {
                                     editPage = "CreateAnswerKey_Flowchart.jsp";
                                 } else if ("ER_DIAGRAM".equals(questionType)) {
-                                    editPage = "Design_ERdiagram.jsp";
+                                    editPage = "CreateAnswerKey_ERDiagram.jsp";
                                 }
                     %>
 
@@ -458,11 +458,18 @@
                                     <% if (pdfFile != null
                                             && !pdfFile.trim().isEmpty()) { %>
 
-                                        <a href="<%= request.getContextPath() %>/<%= escapeHtml(pdfFile) %>"
-                                           target="_blank"
-                                           rel="noopener noreferrer"
-                                           title="ดูไฟล์ PDF"
-                                           style="color:#dc3545;font-size:1.3rem;">
+                                        
+                                        <%
+                                            String pdfHref = pdfFile.replaceFirst("^/+", "");
+                                            if (!pdfHref.startsWith("uploads/")) {
+                                                pdfHref = "uploads/" + pdfHref;
+                                            }
+                                        %>
+                                        <a href="<%= request.getContextPath() %>/<%= escapeHtml(pdfHref) %>"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title="ดูไฟล์ PDF"
+                                        style="color:#dc3545;font-size:1.3rem;">
                                             <i class="bi bi-file-earmark-pdf-fill"></i>
                                         </a>
 
