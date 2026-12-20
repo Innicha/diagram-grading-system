@@ -29,13 +29,23 @@
                 rs = pstmt.executeQuery();
 
                 if (rs.next()) {
+                    // จัดรูปแบบ role ให้เป็นตัวพิมพ์เล็กและตัดช่องว่าง
+                    String role = rs.getString("role");
+                    String normalizedRole = (role != null) ? role.trim().toLowerCase() : "";
+
                     // ล็อกอินสำเร็จ: บันทึกข้อมูลลง Session
                     session.setAttribute("User", rs.getString("username"));
                     session.setAttribute("UserId", rs.getInt("id"));
-                    session.setAttribute("Role", rs.getString("role"));
+                    session.setAttribute("Role", normalizedRole);
 
-                    // Redirect ไปหน้าแรก/หน้า Dashboard
-                    response.sendRedirect("main.jsp"); // เปลี่ยนเป็นหน้าปลายทางที่ต้องการ
+                    // Redirect ตาม Role
+                    if ("student".equals(normalizedRole)) {
+                        response.sendRedirect("StudentsPart.jsp");
+                    } else if ("teacher".equals(normalizedRole)) {
+                        response.sendRedirect("SubjectsView.jsp");
+                    } else {
+                        response.sendRedirect("index.jsp?error=1");
+                    }
                 } else {
                     // ล็อกอินไม่สำเร็จ (ชื่อผู้ใช้หรือรหัสผ่านผิด)
                     response.sendRedirect("index.jsp?error=1");
@@ -56,4 +66,3 @@
         response.sendRedirect("index.jsp?error=1");
     }
 %>
-

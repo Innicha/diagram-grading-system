@@ -326,6 +326,7 @@
 /* ==========================================
    Student Table Section
 ========================================== */
+
 .student-card {
     padding: 20px;
 }
@@ -349,47 +350,52 @@
     gap: 8px;
 }
 
-.filter-icon {
-    color: #1c3d78;
-    font-size: 17px;
-}
-
-.filter-label {
-    color: #284675;
-    font-size: 14px;
-    font-weight: 600;
+/* บังคับให้ form อยู่ในแนวเดียวกับกล่องอื่นและไม่มี margin แฝง */
+.filter-group form {
+    display: flex !important;
+    align-items: center;
+    margin: 0 !important;
 }
 
 .custom-select,
 .custom-input {
-    height: 40px;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
     border: 1px solid #cfdbea;
     border-radius: 9px;
     outline: none;
-    background: #fff;
+    background-color: #fff;
     color: #284675;
     font-family: inherit;
     font-size: 14px;
+    box-sizing: border-box;
 }
 
 .custom-select {
     width: 185px;
-    padding: 0 12px;
+    padding-left: 12px;
+    padding-right: 12px;
 }
 
 .custom-input {
-    padding: 0 12px;
+    padding-left: 12px;
+    padding-right: 12px;
 }
 
 .custom-select:focus,
 .custom-input:focus {
     border-color: #91baf0;
-    box-shadow: 0 0 0 2px rgba(22,119,242,.08);
+    box-shadow: 0 0 0 2px rgba(22, 119, 242, .08);
 }
 
 .search-box {
     position: relative;
     width: 300px;
+    display: flex;
+    align-items: center;
 }
 
 .search-box input {

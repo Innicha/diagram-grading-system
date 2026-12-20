@@ -131,7 +131,8 @@
     <link rel="stylesheet"href="${pageContext.request.contextPath}/css/global.css">
 
     <!-- StudentView CSS -->
-    <link rel="stylesheet"href="${pageContext.request.contextPath}/css/pages/StudentView.css?v=4">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/pages/StudentView.css?v=5">
+
 </head>
 
 <body>

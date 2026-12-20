@@ -61,9 +61,9 @@
             </div>
 
             <!-- Forgot Password -->
-            <div class="text-end mb-4">
+            <!-- <div class="text-end mb-4">
                 <a href="#" class="text-decoration-none small fw-semibold text-primary">ลืมรหัสผ่าน?</a>
-            </div>
+            </div> -->
 
             <!-- Submit Button -->
             <div class="d-flex justify-content-center mb-3">
