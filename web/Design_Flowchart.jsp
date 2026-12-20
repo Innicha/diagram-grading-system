@@ -152,7 +152,7 @@
         <div class="fc-canvas-container">
             <div class="fc-toolbar">
                 <span class="fw-semibold text-secondary">
-                    <i class="bi bi-hand-index-thumb me-1"></i> เลือกลากกล่องมาวาง หรือคลิกที่เส้นเพื่อลบ
+                    <i class="bi bi-hand-index-thumb me-1"></i> เลือกลากกล่องมาวาง, คลิกเส้นเพื่อลบ หรือลากจุดกลมบนเส้น Loop เพื่อจัดทิศทาง
                 </span>
                 <div>
                     <button type="button" class="btn btn-outline-primary btn-sm me-2 shadow-sm" onclick="toggleFullscreen()">
@@ -235,10 +235,7 @@
             newNode.style.zIndex = "5"; 
             newNode.style.margin = "0";
             
-            // ใส่ข้อความเก่า
             newNode.innerHTML = '<div class="fc-text-wrapper"><span class="fc-text">' + (savedNode.text || '') + '</span></div>';
-
-            // ใส่ตำแหน่ง X, Y เก่า
             newNode.style.left = savedNode.x || "100px"; 
             newNode.style.top = savedNode.y || "100px";
 
@@ -248,7 +245,7 @@
             nodeMap[savedNode.id] = newNode;
         });
 
-        // 2.2 เชื่อมเส้นทั้งหมด
+        // 2.2 เชื่อมเส้นทั้งหมด (รวมตำแหน่ง loopX ถ้ามี)
         data.edges.forEach(savedEdge => {
             const fromNode = nodeMap[savedEdge.from];
             const toNode = nodeMap[savedEdge.to];
@@ -257,12 +254,12 @@
                     from: fromNode,
                     to: toNode,
                     label: savedEdge.label || "",
-                    type: savedEdge.type || "normal"
+                    type: savedEdge.type || "normal",
+                    loopX: typeof savedEdge.loopX === "number" ? savedEdge.loopX : null
                 });
             }
         });
 
-        // รอให้กล่องแสดงผลเสร็จค่อยวาดเส้น
         setTimeout(() => {
             drawLines();
         }, 150);
@@ -375,6 +372,52 @@
     }
     function selectConnection(index) { deselectNode(); selectedConnectionIndex = index; drawLines(); }
 
+    // ฟังก์ชันลากเส้น Loop ไปซ้าย-ขวาได้อิสระ
+    function startDragLoopLine(e, index) {
+        e.stopPropagation();
+        e.preventDefault();
+        selectConnection(index);
+
+        const canvas = document.getElementById("fc-canvas");
+        const canvasRect = canvas.getBoundingClientRect();
+
+        document.onmousemove = function(moveEvent) {
+            moveEvent.preventDefault();
+            let newX = moveEvent.clientX - canvasRect.left;
+            if (newX < 10) newX = 10;
+            connections[index].loopX = Math.round(newX);
+            drawLines();
+        };
+
+        document.onmouseup = function() {
+            document.onmousemove = null;
+            document.onmouseup = null;
+        };
+    }
+
+    // ดับเบิลคลิกเส้น Loop เพื่อสลับฝั่งซ้าย <-> ขวาทันที
+    function flipLoopSide(index) {
+        const conn = connections[index];
+        if (!conn || conn.type !== 'loop') return;
+
+        const canvasRect = document.getElementById("fc-canvas").getBoundingClientRect();
+        const rect1 = conn.from.getBoundingClientRect();
+        const rect2 = conn.to.getBoundingClientRect();
+        const cx1 = rect1.left - canvasRect.left + (rect1.width / 2);
+        const cx2 = rect2.left - canvasRect.left + (rect2.width / 2);
+        const midCenter = (cx1 + cx2) / 2;
+
+        const curTurnX = (typeof conn.loopX === "number") ? conn.loopX : (Math.max(cx1, cx2) + 80);
+        if (curTurnX >= midCenter) {
+            // สลับไปอ้อมฝั่งซ้าย
+            conn.loopX = Math.max(20, Math.round(Math.min(rect1.left - canvasRect.left, rect2.left - canvasRect.left) - 60));
+        } else {
+            // สลับไปอ้อมฝั่งขวา
+            conn.loopX = Math.round(Math.max(rect1.right - canvasRect.left, rect2.right - canvasRect.left) + 60);
+        }
+        drawLines();
+    }
+
     function makeFcInteractive(elmnt) {
         let isDragging = false;
         let textSpan = elmnt.querySelector('.fc-text');
@@ -406,7 +449,7 @@
                     else if (lineType === 'no') lineLabel = "No";
                     else if (lineType === 'loop') lineLabel = "Loop";
 
-                    connections.push({ from: selectedNode, to: elmnt, label: lineLabel, type: lineType }); 
+                    connections.push({ from: selectedNode, to: elmnt, label: lineLabel, type: lineType, loopX: null }); 
                     deselectNode();
                     drawLines();
                 } else {
@@ -456,9 +499,14 @@
             const rect1 = conn.from.getBoundingClientRect();
             const rect2 = conn.to.getBoundingClientRect();
             
-            const cx1 = rect1.left - canvasRect.left + (rect1.width / 2);
+            const left1 = rect1.left - canvasRect.left;
+            const right1 = left1 + rect1.width;
+            const cx1 = left1 + (rect1.width / 2);
             const cy1 = rect1.top - canvasRect.top + (rect1.height / 2);
-            const cx2 = rect2.left - canvasRect.left + (rect2.width / 2);
+
+            const left2 = rect2.left - canvasRect.left;
+            const right2 = left2 + rect2.width;
+            const cx2 = left2 + (rect2.width / 2);
             const cy2 = rect2.top - canvasRect.top + (rect2.height / 2);
 
             const angle = Math.atan2(cy2 - cy1, cx2 - cx1);
@@ -471,6 +519,7 @@
             const y2 = cy2 - (r2 * Math.sin(angle));
 
             let textX, textY;
+            let isLeftLoop = false;
             const isSelected = (index === selectedConnectionIndex);
             
             const strokeColor = isSelected ? '#ff0000' : (conn.type === 'loop' ? '#f39c12' : '#333');
@@ -478,30 +527,58 @@
             const markerEnd = isSelected ? 'url(#arrowhead-selected)' : (conn.type === 'loop' ? 'url(#arrowhead-loop)' : 'url(#arrowhead)');
 
             if (conn.type === 'loop') {
-                const rightEdge = Math.max(cx1, cx2) + 80; 
-                const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-                
-                const startX = cx1 + (rect1.width / 2);
+                // กำหนดตำแหน่งเส้นแนวตั้ง (turnX) จากค่าที่ลากไว้ หรือค่าเริ่มต้นทางขวา
+                const turnX = (typeof conn.loopX === "number") ? conn.loopX : (Math.max(right1, right2) + 60);
+                const midCenter = (cx1 + cx2) / 2;
+                isLeftLoop = turnX < midCenter;
+
+                // เลือกจุดออกจากขอบซ้ายหรือขอบขวาของกล่องอัตโนมัติตามฝั่งที่ลากไป
+                const startX = isLeftLoop ? left1 : right1;
                 const startY = cy1;
-                const endX = cx2 + (rect2.width / 2) + 8;
+                const endX = isLeftLoop ? (left2 - 8) : (right2 + 8);
                 const endY = cy2;
-                
-                const points = startX + "," + startY + " " + rightEdge + "," + startY + " " + rightEdge + "," + endY + " " + endX + "," + endY;
-                
+
+                const points = startX + "," + startY + " " + turnX + "," + startY + " " + turnX + "," + endY + " " + endX + "," + endY;
+
+                // เส้นใสหนาๆ รองรับการคลิก/ลากง่ายขึ้น
+                const hitArea = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                hitArea.setAttribute('points', points);
+                hitArea.setAttribute('stroke', 'transparent');
+                hitArea.setAttribute('stroke-width', '14');
+                hitArea.setAttribute('fill', 'none');
+                hitArea.style.pointerEvents = "stroke";
+                hitArea.style.cursor = "ew-resize";
+                hitArea.onmousedown = (e) => startDragLoopLine(e, index);
+                hitArea.ondblclick = (e) => { e.stopPropagation(); flipLoopSide(index); };
+
+                const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
                 polyline.setAttribute('points', points);
                 polyline.setAttribute('stroke', strokeColor); 
                 polyline.setAttribute('stroke-width', strokeWidth);
                 polyline.setAttribute('fill', 'none'); 
                 polyline.setAttribute('marker-end', markerEnd);
-                
-                polyline.style.pointerEvents = "stroke"; 
-                polyline.style.cursor = "pointer";
-                polyline.onclick = (e) => { e.stopPropagation(); selectConnection(index); };
-                
+                polyline.style.pointerEvents = "none";
+
+                // จุดจับ (Handle) ตรงกลางเส้นแนวตั้งสำหรับลากซ้าย-ขวา
+                const handleY = (startY + endY) / 2;
+                const handle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                handle.setAttribute('cx', turnX);
+                handle.setAttribute('cy', handleY);
+                handle.setAttribute('r', isSelected ? '7' : '5.5');
+                handle.setAttribute('fill', isSelected ? '#ff0000' : '#f39c12');
+                handle.setAttribute('stroke', '#ffffff');
+                handle.setAttribute('stroke-width', '2');
+                handle.style.pointerEvents = "all";
+                handle.style.cursor = "ew-resize";
+                handle.onmousedown = (e) => startDragLoopLine(e, index);
+                handle.ondblclick = (e) => { e.stopPropagation(); flipLoopSide(index); };
+
                 svg.appendChild(polyline);
+                svg.appendChild(hitArea);
+                svg.appendChild(handle);
                 
-                textX = rightEdge; 
-                textY = (startY + endY) / 2;
+                textX = turnX; 
+                textY = handleY;
             } else {
                 const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
                 line.setAttribute('x1', x1); line.setAttribute('y1', y1);
@@ -521,7 +598,7 @@
                 const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
                 
                 if (conn.type === 'loop') {
-                    text.setAttribute('x', textX + 20); 
+                    text.setAttribute('x', isLeftLoop ? (textX - 24) : (textX + 24)); 
                     text.setAttribute('y', textY + 5); 
                 } else {
                     text.setAttribute('x', textX); 
@@ -538,8 +615,14 @@
                 text.setAttribute('font-size', '14px');
                 text.textContent = conn.label;
                 text.style.textShadow = "2px 2px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff";
-                text.style.pointerEvents = "auto"; text.style.cursor = "pointer";
-                text.onclick = (e) => { e.stopPropagation(); selectConnection(index); };
+                text.style.pointerEvents = "auto";
+                text.style.cursor = (conn.type === 'loop') ? "ew-resize" : "pointer";
+                if (conn.type === 'loop') {
+                    text.onmousedown = (e) => startDragLoopLine(e, index);
+                    text.ondblclick = (e) => { e.stopPropagation(); flipLoopSide(index); };
+                } else {
+                    text.onclick = (e) => { e.stopPropagation(); selectConnection(index); };
+                }
                 svg.appendChild(text);
             }
         });
@@ -547,7 +630,6 @@
 
     function clearCanvasData() {
         if (confirm("ต้องการล้างกระดานและเริ่มวาดใหม่ทั้งหมดใช่หรือไม่?")) {
-            // ล้างข้อมูลหน้าจอและลบ query string ออกให้เริ่มใหม่หมด
             const url = new URL(window.location.href);
             window.location.href = url.pathname + "?questionId=" + url.searchParams.get("questionId") + "&mode=student";
         }
@@ -574,7 +656,6 @@
         const nodes = [];
         const nodeMap = new Map();
 
-        // ⭐ ส่วนที่ 3: แก้ไขตอนบันทึกให้จำตำแหน่ง X, Y แกนด้วย
         nodeElements.forEach((element, index) => {
             const nodeId = "node_" + index;
             nodeMap.set(element, nodeId);
@@ -585,8 +666,8 @@
                 id: nodeId,
                 type: element.getAttribute("data-type"),
                 text: textElement ? textElement.innerText.trim() : "",
-                x: element.style.left, // จำพิกัดแกน X 
-                y: element.style.top   // จำพิกัดแกน Y
+                x: element.style.left,
+                y: element.style.top
             });
         });
 
@@ -598,7 +679,8 @@
                     from: nodeMap.get(conn.from),
                     to: nodeMap.get(conn.to),
                     label: conn.label || "",
-                    type: conn.type || "normal"
+                    type: conn.type || "normal",
+                    loopX: typeof conn.loopX === "number" ? conn.loopX : null
                 });
             }
         });
@@ -631,5 +713,4 @@
         document.body.appendChild(form);
         form.submit();
     }
-
 </script>
