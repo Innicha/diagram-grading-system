@@ -26,11 +26,14 @@ public class RoleAuthFilter implements Filter {
     ));
 
     // หน้าที่ Student เข้าได้ (หากมีไฟล์ .jsp สำหรับส่งคำตอบของนักศึกษา ให้เพิ่มชื่อไฟล์ที่นี่ด้วย)
-    private static final Set<String> STUDENT_ALLOWED = new HashSet<>(Arrays.asList(
+private static final Set<String> STUDENT_ALLOWED = new HashSet<>(Arrays.asList(
         "index.jsp",
         "check_login.jsp",
         "change_password.jsp",
-        "StudentsPart.jsp"
+        "StudentsPart.jsp",
+        "Design_Flowchart.jsp",
+        "Design_Pseudocode.jsp",
+        "Design_ERdiagram.jsp"
     ));
 
     @Override
