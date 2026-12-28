@@ -150,7 +150,8 @@ body::-webkit-scrollbar-thumb:hover {
 
 .fc-shape[data-type="attribute"],
 .fc-shape[data-type="primaryKey"],
-.fc-shape[data-type="foreignKey"] {
+.fc-shape[data-type="foreignKey"],
+.fc-shape[data-type="candidateKey"] {
     border-radius: 50px !important;
     width: 100px;
     height: 46px;

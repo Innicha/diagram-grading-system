@@ -14,7 +14,7 @@
 
 <!-- Stylesheets -->
 <link rel="stylesheet" href="css/pages/CenterLayout.css">
-<link rel="stylesheet" href="css/pages/ERdiagram.css?v=2">
+<link rel="stylesheet" href="css/pages/ERdiagram.css?v=3">
 
 <mytag:check_login />
 
@@ -70,6 +70,9 @@
             <div class="text-muted fw-bold small text-uppercase w-100 text-center mb-2">คีย์หลักและคีย์นอก</div>
             <div class="fc-shape" data-type="primaryKey" draggable="true" ondragstart="fcDrag(event)">
                 <div class="fc-text-wrapper"><span class="fc-text"><u>PK</u></span></div>
+            </div>
+            <div class="fc-shape" data-type="candidateKey" draggable="true" ondragstart="fcDrag(event)">
+                <div class="fc-text-wrapper"><span class="fc-text">CK</span></div>
             </div>
             <div class="fc-shape" data-type="foreignKey" data-unique="false" draggable="true" ondragstart="fcDrag(event)">
                 <div class="fc-text-wrapper"><span class="fc-text">FK</span></div>
@@ -264,9 +267,15 @@
             deselectConnection();
         };
 
+        // textSpan.onblur = function() {
+        //     this.contentEditable = "false";
+        //     formatForeignKeyText(elmnt);
+        //     elmnt.style.cursor = "grab";
+        // };
+
         textSpan.onblur = function() {
             this.contentEditable = "false";
-            formatForeignKeyText(elmnt);
+            formatKeyText(elmnt);
             elmnt.style.cursor = "grab";
         };
 
@@ -477,17 +486,43 @@
         }
     }
 
-    function formatForeignKeyText(elmnt) {
+    // function formatForeignKeyText(elmnt) {
+    //     const textSpan = elmnt.querySelector(".fc-text");
+    //     if (!textSpan) return;
+    //     if (elmnt.getAttribute("data-type") !== "foreignKey") return;
+
+    //     const isUnique = elmnt.getAttribute("data-unique") === "true";
+    //     let text = textSpan.textContent.trim();
+    //     text = text.replace(/\s*\(fk(?:\s*,\s*unique)?\)\s*$/i, "").trim();
+
+    //     if (text !== "") {
+    //         textSpan.textContent = isUnique ? (text + " (FK, UNIQUE)") : (text + " (FK)");
+    //     }
+    // }
+
+    function formatKeyText(elmnt) {
         const textSpan = elmnt.querySelector(".fc-text");
         if (!textSpan) return;
-        if (elmnt.getAttribute("data-type") !== "foreignKey") return;
 
-        const isUnique = elmnt.getAttribute("data-unique") === "true";
+        const type = elmnt.getAttribute("data-type");
         let text = textSpan.textContent.trim();
-        text = text.replace(/\s*\(fk(?:\s*,\s*unique)?\)\s*$/i, "").trim();
 
-        if (text !== "") {
-            textSpan.textContent = isUnique ? (text + " (FK, UNIQUE)") : (text + " (FK)");
+        if (type === "foreignKey") {
+            const isUnique = elmnt.getAttribute("data-unique") === "true";
+            text = text.replace(/\s*\(fk(?:\s*,\s*unique)?\)\s*$/i, "").trim();
+            if (text !== "") {
+                textSpan.textContent = isUnique ? (text + " (FK, UNIQUE)") : (text + " (FK)");
+            }
+        } else if (type === "candidateKey") {
+            text = text.replace(/\s*\(ck\)\s*$/i, "").trim();
+            if (text !== "") {
+                textSpan.textContent = text + " (CK)";
+            }
+        } else if (type === "primaryKey") {
+            text = text.replace(/\s*\(pk\)\s*$/i, "").trim();
+            if (text !== "") {
+                textSpan.textContent = text + " (PK)";
+            }
         }
     }
 

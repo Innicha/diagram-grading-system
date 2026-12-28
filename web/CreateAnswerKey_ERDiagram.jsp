@@ -246,6 +246,7 @@
 
         <datalist id="keyOptions">
             <option value="(PK)"></option>
+            <option value="(CK)"></option>
             <option value="(FK)"></option>
             <option value="(FK, UNIQUE)"></option>
             <option value="(PK, FK)"></option>
@@ -293,7 +294,7 @@
 
     const MAX_ROWS = 20;
     const MAX_COLS = 20;
-    const KEY_TAGS = ['(PK)', '(FK)', '(FK, UNIQUE)', '(PK, FK)'];
+    const KEY_TAGS = ['(PK)', '(CK)', '(FK)', '(FK, UNIQUE)', '(PK, FK)'];
 
     function isKeyTagContent(content) {
         const tokens = String(content || '')
@@ -301,7 +302,7 @@
             .map(function (s) { return s.trim().toUpperCase(); })
             .filter(Boolean);
         return tokens.length > 0 && tokens.every(function (t) {
-            return t === 'PK' || t === 'FK' || t === 'UNIQUE';
+            return t === 'PK' || t === 'CK' || t === 'FK' || t === 'UNIQUE';
         });
     }
 
@@ -446,6 +447,7 @@
 
         baseName = baseName.trim();
         let hasPK = false;
+        let hasCK = false;
         let hasFK = false;
         let hasUnique = false;
         const subColumns = [];
@@ -454,6 +456,7 @@
         groups.forEach(function (group) {
             if (isKeyTagContent(group)) {
                 if (/\bPK\b/i.test(group)) hasPK = true;
+                if (/\bCK\b/i.test(group)) hasCK = true;
                 if (/\bFK\b/i.test(group)) hasFK = true;
                 if (/\bUNIQUE\b/i.test(group)) hasUnique = true;
             } else {
@@ -483,6 +486,7 @@
         let keyDetail = 'NORMAL';
         if (hasPK && hasFK) keyDetail = 'PK_FK';
         else if (hasPK) keyDetail = 'PK';
+        else if (hasCK) keyDetail = 'CK';
         else if (hasFK && hasUnique) keyDetail = 'FK_UNIQUE';
         else if (hasFK) keyDetail = 'FK';
 
@@ -512,6 +516,8 @@
             td.classList.add('cell-pk-fk');
         } else if (parsed.keyDetail === 'PK') {
             td.classList.add('cell-pk');
+        } else if (parsed.keyDetail === 'CK') { 
+            td.classList.add('cell-ck');
         } else if (parsed.keyDetail === 'FK_UNIQUE') {
             td.classList.add('cell-fk-unique');
         } else if (parsed.keyDetail === 'FK') {
@@ -578,6 +584,8 @@
                 pkCols.push(col.name + '(PK)');
             } else if (col.key === 'PK_FK') {
                 pkCols.push(col.name + '(PK)(FK)');
+            } else if (col.key === 'CK') { 
+                otherCols.push(col.name + '(CK)');
             } else if (col.key === 'FK') {
                 otherCols.push(col.name + '(FK)');
             } else {
@@ -897,6 +905,7 @@
                         attribute_type: parsed.isComposite
                             ? 'compositeAttribute'
                             : parsed.key === 'PK' ? 'primaryKey'
+                            : parsed.key === 'CK' ? 'candidateKey'
                             : parsed.key === 'FK' ? 'foreignKey'
                             : parsed.key === 'PK_FK' ? 'primaryKey'
                             : 'attribute'

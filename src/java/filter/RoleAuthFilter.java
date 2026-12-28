@@ -33,8 +33,10 @@ public class RoleAuthFilter implements Filter {
         "StudentsPart.jsp",
         "Design_Flowchart.jsp",
         "Design_Pseudocode.jsp",
-        "Design_ERdiagram.jsp"
-        // "Process_ERdiagram.jsp"
+        "Design_ERdiagram.jsp",
+        "Process_ERdiagram.jsp",
+        "Process_Flowchart.jsp",
+        "SaveSubmission_ERDiagram.jsp"
     ));
 
     @Override

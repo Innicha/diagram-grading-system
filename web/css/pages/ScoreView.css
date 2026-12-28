@@ -1,0 +1,50 @@
+.controls-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.controls-left,
+.controls-right form,
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* เพิ่มระยะห่าง (gap) ระหว่างช่อง Export กับปุ่ม */
+    margin: 0;
+}
+
+/* ล้าง margin ของ form ที่ครอบ select ฝั่งซ้าย */
+#sectionForm {
+    display: flex !important;
+    align-items: center;
+    margin: 0;
+}
+
+/* บังคับความสูงของ Dropdown, ช่องค้นหา และปุ่ม Export ให้เท่ากันเป๊ะ */
+.controls-bar .custom-select,
+.controls-bar .custom-input,
+.controls-right .btn-export {
+    height: 40px;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+/* จัดช่องค้นหาให้ตรงแนวกับตัวอื่น */
+.controls-bar .search-box {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+/* จัดปุ่ม Export ให้ข้อความและไอคอนอยู่กลางปุ่มและมีระยะห่าง */
+.controls-right .btn-export {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 14px;
+    border-radius: 8px;
+    white-space: nowrap;
+}

@@ -87,7 +87,9 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/bootstrap.min.css">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/pages/SubjectsView.css?v=3">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/pages/ScoreView.css">
 </head>
+
 <body>
 
 <div class="container teacher-page py-4">
@@ -110,9 +112,9 @@
     <!-- Main Card -->
     <div class="main-card subject-card">
 
-        <!-- Controls Bar: Dropdown Section & Search -->
-        <div class="controls-bar">
-            <div class="controls-left">
+        <!-- Controls Bar: Dropdown Section, Search & Export -->
+        <div class="controls-bar d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="controls-left d-flex align-items-center flex-wrap gap-3">
                 <div class="filter-group">
                     <i class="bi bi-funnel filter-icon"></i>
                     <span class="filter-label">เลือกเซคชัน</span>
@@ -131,10 +133,32 @@
                 <div class="search-box">
                     <i class="bi bi-search search-icon"></i>
                     <input type="text"
-                           class="custom-input"
-                           id="searchInput"
-                           placeholder="ค้นหาชื่อนักศึกษา / รหัสนักศึกษา...">
+                        class="custom-input"
+                        id="searchInput"
+                        placeholder="ค้นหาชื่อนักศึกษา / รหัสนักศึกษา...">
                 </div>
+            </div>
+
+            <!-- ส่วน Export คะแนน -->
+            <div class="controls-right">
+                <form method="get" action="ExportScore.jsp" class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="filter-group">
+                        <i class="bi bi-file-earmark-spreadsheet filter-icon"></i>
+                        <span class="filter-label">ส่งออกคะแนน</span>
+                        <select class="custom-select" name="exportSection" id="exportSection">
+                            <option value="all">ทั้งหมด (ทุกเซคชัน)</option>
+                            <% for (String sec : sections) { %>
+                                <option value="<%= escapeHtml(sec) %>" <%= sec.equals(selectedSec) ? "selected" : "" %>>
+                                    Sec <%= escapeHtml(sec) %>
+                                </option>
+                            <% } %>
+                        </select>
+                    </div>
+                        <button type="submit" class="btn btn-success btn-export">
+                            <i class="bi bi-file-earmark-excel"></i>
+                            <span>Export Excel</span>
+                        </button>
+                </form>
             </div>
         </div>
 

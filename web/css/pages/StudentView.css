@@ -884,3 +884,267 @@
     background-color: #1d4ed8;
     transform: translateY(-1px);
 }
+
+ .rp-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            padding: 16px;
+            overflow-y: auto;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
+        }
+
+        .rp-modal-backdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .rp-modal-dialog {
+            background: #ffffff;
+            width: 100%;
+            max-width: 460px;
+            border-radius: 18px;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow:
+                0 24px 48px -12px rgba(15, 23, 42, 0.28),
+                0 0 0 1px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+            font-family: 'Sarabun', sans-serif;
+            transform: translateY(14px) scale(0.96);
+            opacity: 0;
+            transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+        }
+
+        .rp-modal-backdrop.is-open .rp-modal-dialog {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        /* Header */
+        .rp-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .rp-modal-header h5 {
+            margin: 0;
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rp-modal-header h5 i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #dbeafe;
+            color: #2563eb;
+            font-size: 1.1rem;
+            margin-right: 0 !important;
+            flex-shrink: 0;
+        }
+
+        .rp-close-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            font-size: 1.4rem;
+            line-height: 1;
+            cursor: pointer;
+            color: #64748b;
+            padding: 0;
+            transition: background-color 0.18s ease, color 0.18s ease, transform 0.2s ease;
+        }
+
+        .rp-close-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+            transform: rotate(90deg);
+        }
+
+        .rp-close-btn:focus-visible {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+
+        /* Body */
+        .rp-modal-body {
+            padding: 22px 24px;
+        }
+
+        .rp-modal-body .alert-light {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0 !important;
+            border-left: 4px solid #3b82f6 !important;
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #1e293b;
+            font-size: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .rp-modal-body .alert-light strong {
+            display: inline-block;
+            min-width: 96px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .rp-modal-body #resetPasswordError {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            padding: 10px 14px;
+        }
+
+        .rp-modal-body .form-label {
+            font-weight: 600;
+            font-size: 0.93rem;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        /* Input Group */
+        .rp-modal-body .input-group {
+            border-radius: 10px;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .rp-modal-body .input-group:focus-within {
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14);
+        }
+
+        .rp-modal-body .input-group .form-control {
+            border: 1.5px solid #e2e8f0;
+            border-right: none;
+            border-radius: 10px 0 0 10px;
+            padding: 10px 14px;
+            font-size: 0.96rem;
+            color: #0f172a;
+            background: #f8fafc;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .rp-modal-body .input-group .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        .rp-modal-body .input-group .form-control:focus {
+            box-shadow: none;
+            background: #ffffff;
+            border-color: #3b82f6;
+            z-index: 1;
+        }
+
+        .rp-modal-body .input-group .toggle-password {
+            border: 1.5px solid #e2e8f0;
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+            background: #f8fafc;
+            color: #64748b;
+            padding: 0 14px;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .rp-modal-body .input-group .toggle-password:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .rp-modal-body .input-group:focus-within .toggle-password {
+            background: #ffffff;
+            border-color: #3b82f6;
+        }
+
+        /* Footer */
+        .rp-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 24px;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .rp-modal-footer .btn {
+            font-weight: 600;
+            font-size: 0.94rem;
+            padding: 9px 18px;
+            border-radius: 10px;
+            transition: all 0.18s ease;
+        }
+
+        .rp-modal-footer .btn-secondary {
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .rp-modal-footer .btn-secondary:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        .rp-modal-footer .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            border: none;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        }
+
+        .rp-modal-footer .btn-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36);
+            transform: translateY(-1px);
+        }
+
+        .rp-modal-footer .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 480px) {
+            .rp-modal-header {
+                padding: 16px 18px;
+            }
+
+            .rp-modal-body {
+                padding: 18px;
+            }
+
+            .rp-modal-footer {
+                padding: 14px 18px;
+            }
+        }
+
+

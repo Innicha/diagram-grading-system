@@ -62,130 +62,10 @@
         }
     }
 %>
-
+<link rel="stylesheet" href="css/pages/ProcessER.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-<style>
-    body {
-        font-family: 'Anuphan', sans-serif;
-        background-color: #f4f6fb;
-    }
-    .result-wrapper {
-        max-width: 1320px;
-        margin: 24px auto;
-        padding: 0 16px;
-    }
-    .score-banner {
-        background: #ffffff;
-        border-radius: 14px;
-        padding: 20px 24px;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-        border: 1px solid #e2e8f0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 16px;
-        margin-bottom: 20px;
-    }
-    .score-pill {
-        background: #eff6ff;
-        border: 2px solid #3b82f6;
-        color: #1d4ed8;
-        border-radius: 12px;
-        padding: 12px 24px;
-        text-align: center;
-        min-width: 200px;
-    }
-    .score-pill .score-number {
-        font-size: 2rem;
-        font-weight: 700;
-        line-height: 1.1;
-    }
-    .score-pill .score-sub {
-        font-size: 0.9rem;
-        color: #475569;
-    }
-    .result-card {
-        background: #ffffff;
-        border-radius: 14px;
-        padding: 20px;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-        border: 1px solid #e2e8f0;
-        margin-bottom: 20px;
-    }
-    .legend-bar {
-        display: flex;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-bottom: 14px;
-        font-size: 0.9rem;
-    }
-    .legend-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .legend-dot {
-        width: 14px;
-        height: 14px;
-        border-radius: 4px;
-        display: inline-block;
-    }
-    .dot-correct { background: #dcfce7; border: 1.5px solid #16a34a; }
-    .dot-wrong { background: #fee2e2; border: 1.5px solid #dc2626; }
-    .dot-neutral { background: #f8fafc; border: 1.5px solid #cbd5e1; }
-
-    .table-scroll {
-        overflow-x: auto;
-    }
-    .result-grid {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.95rem;
-    }
-    .result-grid th, .result-grid td {
-        border: 1px solid #cbd5e1;
-        padding: 10px 12px;
-        min-width: 110px;
-        vertical-align: middle;
-    }
-    .result-grid th {
-        background: #1e3a8a;
-        color: #ffffff;
-        text-align: center;
-        font-weight: 600;
-    }
-    .result-grid th.entity-col {
-        min-width: 160px;
-        background: #0f172a;
-    }
-    .cell-correct {
-        background-color: #dcfce7 !important;
-        color: #166534 !important;
-        font-weight: 600;
-        border-color: #86efac !important;
-    }
-    .cell-wrong {
-        background-color: #fee2e2 !important;
-        color: #991b1b !important;
-        font-weight: 600;
-        border-color: #fca5a5 !important;
-    }
-    .cell-empty {
-        background-color: #f8fafc;
-        color: #94a3b8;
-        text-align: center;
-    }
-    .cell-note {
-        display: block;
-        font-size: 0.75rem;
-        font-weight: 400;
-        margin-top: 3px;
-        opacity: 0.9;
-    }
-</style>
 
 <div class="result-wrapper">
     <!-- แถบสรุปคะแนน -->
@@ -206,6 +86,60 @@
         <div class="score-pill" id="scorePill">
             <div class="score-number" id="scoreNumber">- / -</div>
             <div class="score-sub" id="scoreSubText">กำลังประมวลผล...</div>
+        </div>
+    </div>
+
+    <!-- ส่วนใหม่: แปลงจากโหนดก่อนแปลงไปเป็นตาราง (UI ตามภาพ) -->
+    <div class="result-card" id="preConvertCard">
+        <div class="pre-title">แปลง ER Diagram สำเร็จ</div>
+        <div class="pre-subtitle" id="preSubtitleText">แปลงโครงสร้างโหนดและเส้นเชื่อมจากแผนภาพเรียบร้อยแล้ว</div>
+
+        <div class="pre-meta-row">
+            <div><strong>รหัสโจทย์:</strong> <span id="metaQuestionId">0</span></div>
+            <div><strong>จำนวนโหนด:</strong> <span id="metaNodeCount">0</span></div>
+            <div><strong>จำนวนเส้นเชื่อม:</strong> <span id="metaEdgeCount">0</span></div>
+            <div><strong>สถานะ:</strong> <span id="metaStatus">READY</span></div>
+        </div>
+
+        <div class="pre-alert-info" id="preAlertBox">
+            ระบบแปลงข้อความจากโหนดเรียบร้อยแล้ว (ก่อนแปลงเป็นตารางด้านล่าง)
+        </div>
+
+        <div class="pre-section-title">เอนทิตีและแอททริบิวต์ (Entities &amp; Attributes)</div>
+        <pre class="pre-code-box" id="preEntitiesBox">-</pre>
+
+        <div class="pre-section-title">Composite Attributes</div>
+        <pre class="pre-code-box" id="preCompositeBox">-</pre>
+
+        <div class="pre-section-title">ความสัมพันธ์ (Relationships)</div>
+        <pre class="pre-code-box" id="preRelationsBox">-</pre>
+
+        <details class="pre-json-details">
+            <summary>ดูข้อมูลโครงสร้าง JSON ดิบ (สำหรับระบบตรวจ)</summary>
+            <pre class="pre-json-box" id="rawJsonBox">{}</pre>
+        </details>
+
+        <div class="mt-3">
+            <button type="button" class="btn btn-primary" onclick="goBackToEdit()">
+                กลับไปหน้า ER Diagram
+            </button>
+        </div>
+    </div>
+
+    <!-- ตารางที่นักศึกษาวาดได้ (ยังไม่เทียบเฉลย) -->
+    <div class="result-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-diagram-3 me-2 text-primary"></i>ตารางที่แปลงจากแผนภาพของนักศึกษา (ยังไม่เทียบเฉลย)
+            </h5>
+            <span class="badge bg-light text-dark border" id="studentTableCountBadge">0 ตาราง</span>
+        </div>
+
+        <div class="table-scroll">
+            <table class="result-grid" id="studentOnlyTable">
+                <thead id="studentOnlyTableHead"></thead>
+                <tbody id="studentOnlyTableBody"></tbody>
+            </table>
         </div>
     </div>
 
@@ -236,6 +170,15 @@
 
 <script>
 (() => {
+    // true  = โหมดเทส (เปิดดูหน้า Process_ERdiagram.jsp ชั่วคราว + บันทึกลง DB)
+    // false = โหมดใช้งานจริง (ซ่อนหน้านี้ไว้ พอคำนวณและบันทึกลง DB เสร็จ ให้เด้งไป StudentsPart.jsp ทันที)
+    const SHOW_PROCESS_PAGE = true;
+
+    if (!SHOW_PROCESS_PAGE) {
+        const wrapper = document.querySelector('.result-wrapper');
+        if (wrapper) wrapper.style.display = 'none';
+    }
+
     const STUDENT_DIAGRAM = <%= studentDiagramJson %>;
     const ANSWER_KEY_DATA = <%= dbAnswerData %>;
     const GRADING_CRITERIA = <%= dbGradingCriteria %>;
@@ -243,7 +186,7 @@
 
     function cleanAttrName(raw) {
         return String(raw || '')
-            .replace(/\s*\((?:pk|fk|unique|pk\s*,\s*fk|fk\s*,\s*unique)\)\s*/gi, '')
+            .replace(/\s*\((?:pk|ck|fk|unique|pk\s*,\s*fk|fk\s*,\s*unique)\)\s*/gi, '')
             .trim();
     }
 
@@ -252,6 +195,7 @@
         if (k === 'PK_FK' || k === 'FK_PK') return 'PK_FK';
         if (k === 'FK_UNIQUE') return 'FK_UNIQUE';
         if (k === 'PK') return 'PK';
+        if (k === 'CK') return 'CK';
         if (k === 'FK') return 'FK';
         return 'NORMAL';
     }
@@ -265,8 +209,138 @@
         if (kd === 'PK_FK') return col.name + '(PK, FK)';
         if (kd === 'FK_UNIQUE') return col.name + '(FK, UNIQUE)';
         if (kd === 'PK') return col.name + '(PK)';
+        if (kd === 'CK') return col.name + '(CK)';
         if (kd === 'FK') return col.name + '(FK)';
         return col.name;
+    }
+
+    // 0. แปลงจากโหนด ER ที่วาด -> ข้อความ 3 ส่วน (Entities & Attributes, Composite, Relationships) ก่อนแปลงเป็นตาราง
+    function renderPreConvertSummary(diagram, hasAnswerKey) {
+        const nodes = (diagram && Array.isArray(diagram.nodes)) ? diagram.nodes : [];
+        const edges = (diagram && Array.isArray(diagram.edges)) ? diagram.edges : [];
+
+        document.getElementById('metaQuestionId').textContent = QUESTION_ID || '0';
+        document.getElementById('metaNodeCount').textContent = String(nodes.length);
+        document.getElementById('metaEdgeCount').textContent = String(edges.length);
+        document.getElementById('metaStatus').textContent = hasAnswerKey ? 'GRADING_MODE' : 'TEST_MODE';
+        document.getElementById('rawJsonBox').textContent = JSON.stringify(diagram || {}, null, 2);
+
+        if (nodes.length === 0) {
+            document.getElementById('preEntitiesBox').textContent = '-';
+            document.getElementById('preCompositeBox').textContent = '-';
+            document.getElementById('preRelationsBox').textContent = '-';
+            return;
+        }
+
+        const nodeMap = new Map();
+        const idxMap = new Map();
+        const adj = new Map();
+
+        nodes.forEach((n, i) => {
+            nodeMap.set(n.id, n);
+            idxMap.set(n.id, i + 1);
+            adj.set(n.id, []);
+        });
+
+        edges.forEach(e => {
+            if (adj.has(e.from) && adj.has(e.to)) {
+                const lbl = (e.label || '').trim().toUpperCase();
+                adj.get(e.from).push({ targetId: e.to, label: lbl });
+                adj.get(e.to).push({ targetId: e.from, label: lbl });
+            }
+        });
+
+        const isEntityType = t => t === 'entity' || t === 'weakEntity';
+        const isRelType = t => t === 'relationship' || t === 'identifyingRelationship';
+        const isAttrType = t => [
+            'attribute', 'primaryKey', 'candidateKey', 'foreignKey',
+            'compositeAttribute', 'multiValuedAttribute', 'derivedAttribute'
+        ].includes(t);
+
+        const getNodeLabel = (node) => {
+            const cleaned = cleanAttrName(node.text || '');
+            return cleaned || String(idxMap.get(node.id) || node.id);
+        };
+
+        // 1) Entities & Attributes
+        const entityLines = [];
+        nodes.filter(n => isEntityType(n.type)).forEach(ent => {
+            const parts = [getNodeLabel(ent)];
+            (adj.get(ent.id) || []).forEach(nb => {
+                const attrNode = nodeMap.get(nb.targetId);
+                if (!attrNode || !isAttrType(attrNode.type)) return;
+
+                const label = getNodeLabel(attrNode);
+                if (attrNode.type === 'primaryKey') {
+                    parts.push(label + '(PK)');
+                } else if (attrNode.type === 'candidateKey') { 
+                    parts.push(label + '(CK)');
+                } else if (attrNode.type === 'foreignKey') {
+                    const isUnique = attrNode.isUnique || /unique/i.test(attrNode.text || '');
+                    parts.push(isUnique ? (label + '(FK,UNIQUE)') : (label + '(FK)'));
+                } else {
+                    parts.push(label);
+                }
+            });
+            entityLines.push(parts.join(','));
+        });
+
+        // 2) Composite Attributes (รองรับตัวแม่เป็นทั้ง compositeAttribute และ attribute ที่มีลูกเชื่อมอยู่)
+        const compLines = [];
+        nodes.forEach(n => {
+            if (n.type !== 'compositeAttribute' && n.type !== 'attribute') return;
+
+            const neighbors = (adj.get(n.id) || [])
+                .map(nb => nodeMap.get(nb.targetId))
+                .filter(Boolean);
+
+            const hasEntityParent = neighbors.some(nb => isEntityType(nb.type));
+            const subAttrs = neighbors.filter(nb => isAttrType(nb.type));
+
+            const isCompositeParent =
+                n.type === 'compositeAttribute' ||
+                (n.type === 'attribute' && hasEntityParent && subAttrs.length > 0);
+
+            if (!isCompositeParent) return;
+
+            const parts = [getNodeLabel(n)];
+            subAttrs.forEach(sub => {
+                parts.push(getNodeLabel(sub));
+            });
+            compLines.push(parts.join(','));
+        });
+
+        // 3) Relationships (รูปแบบ Entity1,Card1,Rel,Card2,Entity2 ตามภาพ)
+        const relLines = [];
+        nodes.filter(n => isRelType(n.type)).forEach(rel => {
+            const connected = (adj.get(rel.id) || [])
+                .map(nb => ({ node: nodeMap.get(nb.targetId), card: nb.label || '' }))
+                .filter(item => item.node && isEntityType(item.node.type));
+
+            const relLabel = getNodeLabel(rel);
+
+            if (connected.length === 2) {
+                const e1 = connected[0];
+                const e2 = connected[1];
+                relLines.push([
+                    getNodeLabel(e1.node),
+                    e1.card || '1',
+                    relLabel,
+                    e2.card || '1',
+                    getNodeLabel(e2.node)
+                ].join(','));
+            } else if (connected.length > 0) {
+                const parts = [relLabel];
+                connected.forEach(item => {
+                    parts.push(getNodeLabel(item.node) + (item.card ? '(' + item.card + ')' : ''));
+                });
+                relLines.push(parts.join(','));
+            }
+        });
+
+        document.getElementById('preEntitiesBox').textContent = entityLines.length > 0 ? entityLines.join('\n') : '-';
+        document.getElementById('preCompositeBox').textContent = compLines.length > 0 ? compLines.join('\n') : '-';
+        document.getElementById('preRelationsBox').textContent = relLines.length > 0 ? relLines.join('\n') : '-';
     }
 
     // 1. แปลง ER Diagram (nodes + edges) ของนักศึกษา -> โครงสร้างตารางเหมือนหน้าเฉลย
@@ -291,11 +365,13 @@
         const isEntityType = t => t === 'entity' || t === 'weakEntity';
         const isRelType = t => t === 'relationship' || t === 'identifyingRelationship';
         const isAttrType = t => [
-            'attribute', 'primaryKey', 'foreignKey',
+            'attribute', 'primaryKey', 'candidateKey', 'foreignKey',
             'compositeAttribute', 'multiValuedAttribute', 'derivedAttribute'
         ].includes(t);
 
         const tablesMap = new Map(); // entityNodeId -> { name, columns: [] }
+        const extraTables = [];
+        const pendingMultiValued = []; // เก็บ Multi-valued เพื่อรอสร้างตารางแยก
 
         function addOrMergeColumn(tableObj, col) {
             const lower = col.name.toLowerCase();
@@ -308,7 +384,8 @@
             const cur = normalizeKeyDetail(existing.keyDetail);
             const inc = normalizeKeyDetail(col.keyDetail);
             if ((cur === 'PK' && (inc === 'FK' || inc === 'FK_UNIQUE')) ||
-                ((cur === 'FK' || cur === 'FK_UNIQUE') && inc === 'PK')) {
+                ((cur === 'FK' || cur === 'FK_UNIQUE') && inc === 'PK') ||
+                inc === 'PK_FK') {
                 existing.keyDetail = 'PK_FK';
                 existing.key = 'PK_FK';
             } else if (cur === 'NORMAL' && inc !== 'NORMAL') {
@@ -316,6 +393,17 @@
                 existing.key = inc === 'FK_UNIQUE' ? 'FK' : inc;
             }
         }
+
+        function compareTableNames(nameA, nameB) {
+            const numA = Number(nameA);
+            const numB = Number(nameB);
+            if (!isNaN(numA) && !isNaN(numB) && nameA !== '' && nameB !== '') {
+                return numA - numB;
+            }
+            return String(nameA).localeCompare(String(nameB), undefined, { sensitivity: 'base' });
+        }
+
+        const getPKs = tbl => tbl.columns.filter(col => col.keyDetail === 'PK' || col.keyDetail === 'PK_FK');
 
         // สร้างตารางจาก Entity ทั้งหมด
         diagram.nodes.filter(n => isEntityType(n.type)).forEach(entityNode => {
@@ -329,24 +417,30 @@
                 const attrNode = nodeMap.get(nb.targetId);
                 if (!attrNode || !isAttrType(attrNode.type)) return;
 
+                // ข้าม Derived Attribute ไม่ต้องเพิ่มลงตาราง
+                if (attrNode.type === 'derivedAttribute') return;
+
                 const rawText = (attrNode.text || '').trim();
                 const name = cleanAttrName(rawText);
                 if (!name) return;
 
-                let keyDetail = 'NORMAL';
-                if (attrNode.type === 'primaryKey') {
-                    keyDetail = 'PK';
-                } else if (attrNode.type === 'foreignKey') {
-                    const hasUniqueText = /unique/i.test(rawText);
-                    keyDetail = (attrNode.isUnique || hasUniqueText) ? 'FK_UNIQUE' : 'FK';
+                // แยก Multi-Valued Attribute ไว้สร้างตารางใหม่
+                if (attrNode.type === 'multiValuedAttribute') {
+                    pendingMultiValued.push({ entityNodeId: entityNode.id, attrName: name });
+                    return;
                 }
 
-                // ถ้าเป็น Composite Attribute ให้แตกเอาเฉพาะลูก (เช่น 6, 7, 8, 9) ใส่ในตาราง และไม่เอาตัวแม่ (5)
-                if (attrNode.type === 'compositeAttribute') {
-                    const compNeighbors = adj.get(attrNode.id) || [];
-                    compNeighbors.forEach(cnb => {
-                        const subNode = nodeMap.get(cnb.targetId);
-                        if (!subNode || subNode.id === entityNode.id || !isAttrType(subNode.type)) return;
+                // เช็กลูกของ Composite (รองรับทั้งกล่อง compositeAttribute และกล่อง attribute ปกติที่มีลูกเชื่อมอยู่)
+                const compSubNodes = (adj.get(attrNode.id) || [])
+                    .map(cnb => nodeMap.get(cnb.targetId))
+                    .filter(subNode => subNode && subNode.id !== entityNode.id && isAttrType(subNode.type));
+
+                const isCompositeParent = attrNode.type === 'compositeAttribute' ||
+                    (attrNode.type === 'attribute' && compSubNodes.length > 0);
+
+                if (isCompositeParent) {
+                    compSubNodes.forEach(subNode => {
+                        if (subNode.type === 'derivedAttribute') return;
 
                         const subRawText = (subNode.text || '').trim();
                         const subName = cleanAttrName(subRawText);
@@ -355,6 +449,8 @@
                         let subKeyDetail = 'NORMAL';
                         if (subNode.type === 'primaryKey') {
                             subKeyDetail = 'PK';
+                        } else if (subNode.type === 'candidateKey') { 
+                            subKeyDetail = 'CK';
                         } else if (subNode.type === 'foreignKey') {
                             const hasSubUnique = /unique/i.test(subRawText);
                             subKeyDetail = (subNode.isUnique || hasSubUnique) ? 'FK_UNIQUE' : 'FK';
@@ -369,7 +465,17 @@
                             subColumns: []
                         });
                     });
-                    return; // ข้ามตัวแม่ (5) ไม่ต้องเพิ่มลงตาราง
+                    return; // ข้ามตัวแม่ ไม่ต้องเพิ่มลงตาราง
+                }
+
+                let keyDetail = 'NORMAL';
+                if (attrNode.type === 'primaryKey') {
+                    keyDetail = 'PK';
+                } else if (attrNode.type === 'candidateKey') { 
+                    keyDetail = 'CK';
+                } else if (attrNode.type === 'foreignKey') {
+                    const hasUniqueText = /unique/i.test(rawText);
+                    keyDetail = (attrNode.isUnique || hasUniqueText) ? 'FK_UNIQUE' : 'FK';
                 }
 
                 addOrMergeColumn(tableObj, {
@@ -384,8 +490,20 @@
             tablesMap.set(entityNode.id, tableObj);
         });
 
-        // แปลง Relationship (1:1, 1:M, M:N) เป็น FK หรือ Junction Table
-        const extraTables = [];
+        // สร้างตารางใหม่สำหรับ Multi-Valued Attribute (ดึง PK แม่เป็น PK_FK + ตัวมันเองเป็น PK)
+        pendingMultiValued.forEach(item => {
+            const parentTable = tablesMap.get(item.entityNodeId);
+            if (!parentTable) return;
+
+            const mvTable = { name: item.attrName, columns: [] };
+            getPKs(parentTable).forEach(pk => {
+                addOrMergeColumn(mvTable, { name: pk.name, key: 'PK_FK', keyDetail: 'PK_FK' });
+            });
+            addOrMergeColumn(mvTable, { name: item.attrName, key: 'PK', keyDetail: 'PK' });
+            extraTables.push(mvTable);
+        });
+
+        // แปลง Relationship (1:1, 1:M, M:N, N-ary, Recursive, Identifying)
         diagram.nodes.filter(n => isRelType(n.type)).forEach(relNode => {
             const relNeighbors = adj.get(relNode.id) || [];
             const connectedEntities = [];
@@ -401,16 +519,33 @@
                         card: nb.label || ''
                     });
                 } else if (isAttrType(target.type)) {
-                    const aName = cleanAttrName(target.text);
-                    if (aName) relAttrs.push({ name: aName, key: 'NORMAL', keyDetail: 'NORMAL' });
+                    // ข้าม Derived และรองรับ Surrogate Key (PK) / FK บนความสัมพันธ์
+                    if (target.type === 'derivedAttribute') return;
+                    const rawText = (target.text || '').trim();
+                    const aName = cleanAttrName(rawText);
+                    if (!aName) return;
+
+                    let aKeyDetail = 'NORMAL';
+                    if (target.type === 'primaryKey') {
+                        aKeyDetail = 'PK';
+                    } else if (target.type === 'candidateKey') { 
+                        aKeyDetail = 'CK';
+                    } else if (target.type === 'foreignKey') {
+                        const hasUnique = target.isUnique || /unique/i.test(rawText);
+                        aKeyDetail = hasUnique ? 'FK_UNIQUE' : 'FK';
+                    }
+                    relAttrs.push({
+                        name: aName,
+                        key: aKeyDetail === 'FK_UNIQUE' ? 'FK' : aKeyDetail,
+                        keyDetail: aKeyDetail
+                    });
                 }
             });
 
             const isMany = c => c === 'M' || c === 'N';
-            const getPKs = tbl => tbl.columns.filter(col => col.keyDetail === 'PK' || col.keyDetail === 'PK_FK');
 
+            // คงเดิม: N-ary (>= 3 Entity) ดึง PK เป็น FK เหมือนเดิม
             if (connectedEntities.length >= 3) {
-                // ความสัมพันธ์แบบ 3 ทางขึ้นไป (Ternary / N-ary เช่น M:M:M) -> สร้างตารางใหม่เสมอ
                 const relName = (relNode.text || '').trim()
                     || connectedEntities.map(e => e.table.name).join('_');
                 const jTable = { name: relName, columns: [] };
@@ -429,8 +564,29 @@
                 const c1 = e1.card;
                 const c2 = e2.card;
 
+                // Recursive Relationship (เส้นเชื่อมวนกลับเข้า Entity เดิม)
+                if (e1.node.id === e2.node.id) {
+                    const recColName = (relNode.text || '').trim();
+                    if (recColName) {
+                        addOrMergeColumn(e1.table, { name: recColName, key: 'NORMAL', keyDetail: 'NORMAL' });
+                    }
+                    relAttrs.forEach(a => addOrMergeColumn(e1.table, a));
+                    return;
+                }
+
+                // Identifying Relationship (Strong -> Weak Entity) กรณีไม่ได้ระบุ 1/M
+                if (relNode.type === 'identifyingRelationship' && (!c1 || !c2)) {
+                    const strong = e1.node.type === 'weakEntity' ? e2 : e1;
+                    const weak = e1.node.type === 'weakEntity' ? e1 : e2;
+                    getPKs(strong.table).forEach(pk => {
+                        addOrMergeColumn(weak.table, { name: pk.name, key: 'FK', keyDetail: 'FK' });
+                    });
+                    relAttrs.forEach(a => addOrMergeColumn(weak.table, a));
+                    return;
+                }
+
                 if (isMany(c1) && isMany(c2)) {
-                    // M:N หรือ M:M -> สร้างตารางใหม่ (Junction Table) โดยให้คีย์ที่ดึงมาเป็น FK
+                    // คงเดิม: M:N ดึง PK เป็น FK เหมือนเดิม
                     const relName = (relNode.text || '').trim() || (e1.table.name + '_' + e2.table.name);
                     const jTable = { name: relName, columns: [] };
                     getPKs(e1.table).forEach(pk => addOrMergeColumn(jTable, { name: pk.name, key: 'FK', keyDetail: 'FK' }));
@@ -438,21 +594,26 @@
                     relAttrs.forEach(a => addOrMergeColumn(jTable, a));
                     extraTables.push(jTable);
                 } else if (c1 === '1' && isMany(c2)) {
-                    // 1:M -> ย้าย PK ของ e1 ไปเป็น FK ที่ e2
+                    // ย้าย FK + relAttrs ไปฝั่ง M (e2)
                     getPKs(e1.table).forEach(pk => addOrMergeColumn(e2.table, { name: pk.name, key: 'FK', keyDetail: 'FK' }));
+                    relAttrs.forEach(a => addOrMergeColumn(e2.table, a));
                 } else if (isMany(c1) && c2 === '1') {
-                    // M:1 -> ย้าย PK ของ e2 ไปเป็น FK ที่ e1
+                    // ย้าย FK + relAttrs ไปฝั่ง M (e1)
                     getPKs(e2.table).forEach(pk => addOrMergeColumn(e1.table, { name: pk.name, key: 'FK', keyDetail: 'FK' }));
+                    relAttrs.forEach(a => addOrMergeColumn(e1.table, a));
                 } else if (c1 === '1' && c2 === '1') {
-                    // 1:1 -> ย้าย PK ของ e1 ไปเป็น FK_UNIQUE ที่ e2
-                    getPKs(e1.table).forEach(pk => addOrMergeColumn(e2.table, { name: pk.name, key: 'FK', keyDetail: 'FK_UNIQUE' }));
+                    // 1:1 -> ใส่ FK ที่ตารางที่มีหมายเลข/ชื่อน้อยกว่า และใช้ชนิดคีย์เป็น FK
+                    const receiver = compareTableNames(e1.table.name, e2.table.name) <= 0 ? e1 : e2;
+                    const donor = receiver === e1 ? e2 : e1;
+
+                    getPKs(donor.table).forEach(pk => addOrMergeColumn(receiver.table, { name: pk.name, key: 'FK', keyDetail: 'FK' }));
+                    relAttrs.forEach(a => addOrMergeColumn(receiver.table, a));
                 }
             }
         });
 
         return Array.from(tablesMap.values()).concat(extraTables);
     }
-
     // 2. ตรวจคะแนนแบบรายช่อง (Entity ก่อน -> ลูป Attribute -> เช็คชนิด Key)
     function gradePerCell(answerTables, studentTables, scorePerCell) {
         const unit = Math.max(0.5, parseFloat(scorePerCell) || 1);
@@ -469,6 +630,8 @@
         let maxScore = 0;
         let correctCells = 0;
         let totalCells = 0;
+        let penaltyScore = 0; 
+        let extraCount = 0;
         const gradedRows = [];
 
         answerTables.forEach(keyTable => {
@@ -482,7 +645,6 @@
 
             const stTable = studentMap.get(entityName.toLowerCase());
 
-            // ถ้าผิดตั้งแต่ Entity -> ทั้งแถบไม่ได้คะแนนเลย (สีแดงทั้งหมด)
             if (!stTable) {
                 const cells = [{
                     text: entityName,
@@ -496,11 +658,23 @@
                         note: 'ไม่ได้คะแนน (Entity ผิด)'
                     });
                 });
+                const expectedAttrNames = new Set(keyCols.map(kc => (kc.name || '').trim().toLowerCase()));
+                (stTable.columns || []).forEach(sc => {
+                    const scName = (sc && sc.name) ? sc.name.trim().toLowerCase() : '';
+                    if (!scName || expectedAttrNames.has(scName)) return;
+
+                    extraCount += 1;
+                    penaltyScore += unit;
+                    cells.push({
+                        text: formatColumnDisplay(sc),
+                        status: 'wrong',
+                        note: 'Attribute เกิน (-' + unit + ' คะแนน)'
+                    });
+                });
                 gradedRows.push({ cells: cells });
                 return;
             }
 
-            // Entity ตรง -> ได้คะแนนช่อง Entity และลูปเช็ค Attribute ต่อ
             usedStudentEntities.add(entityName.toLowerCase());
             earnedScore += unit;
             correctCells += 1;
@@ -553,28 +727,37 @@
             gradedRows.push({ cells: cells });
         });
 
-        // แสดงแถวที่นักศึกษาวาดเกินมาจากเฉลย (ไฮไลต์สีแดงทั้งแถว)
         studentTables.forEach(st => {
             if (!st || !st.name) return;
             if (!usedStudentEntities.has(st.name.trim().toLowerCase())) {
+                extraCount += 1;
+                penaltyScore += unit;
+
                 const cells = [{
                     text: st.name,
                     status: 'wrong',
-                    note: 'Entity ไม่ตรงกับเฉลย (0 คะแนน)'
+                    note: 'Entity เกิน (-' + unit + ' คะแนน)'
                 }];
                 (st.columns || []).forEach(sc => {
+                    extraCount += 1;
+                    penaltyScore += unit; 
                     cells.push({
                         text: formatColumnDisplay(sc),
                         status: 'wrong',
-                        note: '0 คะแนน'
+                        note: 'Attribute เกิน (-' + unit + ' คะแนน)'
                     });
                 });
                 gradedRows.push({ cells: cells });
             }
         });
 
+        const finalScore = Math.max(0, earnedScore - penaltyScore);
+
         return {
-            earnedScore: Number(earnedScore.toFixed(2)),
+            earnedScore: Number(finalScore.toFixed(2)),
+            rawEarnedScore: Number(earnedScore.toFixed(2)),
+            penaltyScore: Number(penaltyScore.toFixed(2)),
+            extraCount: extraCount,
             maxScore: Number(maxScore.toFixed(2)),
             correctCells: correctCells,
             totalCells: totalCells,
@@ -582,7 +765,7 @@
         };
     }
 
-    // 3. แสดงผลตารางและคะแนน
+    // 3. แสดงผลส่วนแปลงจากโหนด + ตาราง + คะแนน (หักคะแนนจุดที่วาดเกินครบทุกกรณี)
     function renderResult() {
         const thead = document.getElementById('resultTableHead');
         const tbody = document.getElementById('resultTableBody');
@@ -590,63 +773,119 @@
         const scoreSubText = document.getElementById('scoreSubText');
         const hintEl = document.getElementById('gradingRuleHint');
 
-        if (!STUDENT_DIAGRAM) {
+        const answerTables = (ANSWER_KEY_DATA && Array.isArray(ANSWER_KEY_DATA.tables)) ? ANSWER_KEY_DATA.tables : [];
+        const hasAnswerKey = answerTables.length > 0;
+
+        if (!STUDENT_DIAGRAM || !Array.isArray(STUDENT_DIAGRAM.nodes)) {
+            renderPreConvertSummary(null, hasAnswerKey);
+            renderStudentOnlyTable([]);
             scoreNumber.textContent = '0 / 0';
             scoreSubText.textContent = 'ไม่พบข้อมูลแผนภาพที่ส่งมา';
             tbody.innerHTML = '<tr><td class="text-center text-danger py-4">ไม่พบข้อมูล ER Diagram กรุณากลับไปวาดและกด Submit ใหม่</td></tr>';
             return;
         }
 
+        // แสดงผลส่วนแปลงจากโหนดก่อนเป็นตาราง
+        renderPreConvertSummary(STUDENT_DIAGRAM, hasAnswerKey);
+
         const studentTables = convertDiagramToTables(STUDENT_DIAGRAM);
-        const answerTables = (ANSWER_KEY_DATA && Array.isArray(ANSWER_KEY_DATA.tables)) ? ANSWER_KEY_DATA.tables : [];
+        renderStudentOnlyTable(studentTables);
         const scorePerCell = (GRADING_CRITERIA && GRADING_CRITERIA.scorePerCell) ? GRADING_CRITERIA.scorePerCell : 1;
 
         let rowsToRender = [];
 
-        if (answerTables.length > 0) {
-          const result = gradePerCell(answerTables, studentTables, scorePerCell);
-          scoreNumber.textContent = result.earnedScore + ' / ' + result.maxScore + ' คะแนน';
-          scoreSubText.textContent = 'ถูก ' + result.correctCells + ' จาก ' + result.totalCells + ' ช่อง (ช่องละ ' + scorePerCell + ' คะแนน)';
-          hintEl.innerHTML = '<span class="badge bg-light text-dark border">เกณฑ์ตรวจ: เช็ค Entity ก่อน → ลูปเช็ค Attribute และชนิดคีย์ทีละช่อง</span> '
-                           + '<span id="saveScoreBadge" class="badge bg-warning text-dark ms-1">กำลังบันทึกคะแนน...</span>';
-          rowsToRender = result.rows;
+        if (hasAnswerKey) {
+            const result = gradePerCell(answerTables, studentTables, scorePerCell);
 
-          // ส่งข้อมูลไปบันทึกลงตาราง er_diagram_submissions
-          if (QUESTION_ID) {
-              const params = new URLSearchParams();
-              params.append('questionId', QUESTION_ID);
-              params.append('score', String(result.earnedScore));
-              params.append('maxScore', String(result.maxScore));
-              params.append('answerData', JSON.stringify(STUDENT_DIAGRAM));
+            // --- คำนวณการหักคะแนนจากโหนดและเส้นเชื่อมที่วาดเกินทุกกรณี ---
+            const nodes = Array.isArray(STUDENT_DIAGRAM.nodes) ? STUDENT_DIAGRAM.nodes : [];
+            const edges = Array.isArray(STUDENT_DIAGRAM.edges) ? STUDENT_DIAGRAM.edges : [];
 
-              fetch('SaveSubmission_ERDiagram.jsp', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-                  body: params.toString()
-              })
-              .then(res => res.json())
-              .then(resData => {
-                  const badge = document.getElementById('saveScoreBadge');
-                  if (!badge) return;
-                  if (resData.success) {
-                      badge.className = 'badge bg-success ms-1';
-                      badge.textContent = 'บันทึกคะแนนลงระบบแล้ว';
-                  } else {
-                      badge.className = 'badge bg-danger ms-1';
-                      badge.textContent = resData.message || 'บันทึกคะแนนไม่สำเร็จ';
-                  }
-              })
-              .catch(err => {
-                  console.error('Save score error:', err);
-                  const badge = document.getElementById('saveScoreBadge');
-                  if (badge) {
-                      badge.className = 'badge bg-danger ms-1';
-                      badge.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ';
-                  }
-              });
-          }
+            const expectedEntities = answerTables.length;
+            const expectedAttrs = answerTables.reduce((sum, t) => sum + (t.columns || []).length, 0);
+            const expectedRels = Array.isArray(ANSWER_KEY_DATA.relationships) ? ANSWER_KEY_DATA.relationships.length : 0;
+
+            const studentEntityNodes = nodes.filter(n => n.type === 'entity' || n.type === 'weakEntity').length;
+            const studentRelNodes = nodes.filter(n => n.type === 'relationship' || n.type === 'identifyingRelationship').length;
+            const studentAttrNodes = nodes.filter(n =>
+                ['attribute', 'primaryKey', 'candidateKey', 'foreignKey', 'compositeAttribute', 'multiValuedAttribute', 'derivedAttribute'].includes(n.type)
+            ).length;
+
+            const expectedEdges = expectedAttrs + (expectedRels * 2);
+
+            const extraEntityNodes = Math.max(0, studentEntityNodes - expectedEntities);
+            const extraRelNodes = Math.max(0, studentRelNodes - expectedRels);
+            const extraAttrNodes = Math.max(0, studentAttrNodes - expectedAttrs);
+            const extraEdges = Math.max(0, edges.length - expectedEdges);
+
+            // กันนับซ้ำระหว่างตาราง (gradePerCell) กับโหนดจริง: ใช้ค่าที่มากกว่า
+            const totalExtraNodes = Math.max(
+                result.extraCount,
+                extraEntityNodes + extraAttrNodes + extraRelNodes
+            );
+            const totalExtraItems = totalExtraNodes + extraEdges;
+            const totalPenalty = Number((totalExtraItems * scorePerCell).toFixed(2));
+
+            // คะแนนสุทธิ (หักแล้วไม่ต่ำกว่า 0)
+            const rawEarned = (typeof result.rawEarnedScore === 'number') ? result.rawEarnedScore : result.earnedScore;
+            const finalEarnedScore = Math.max(0, Number((rawEarned - totalPenalty).toFixed(2)));
+            result.earnedScore = finalEarnedScore;
+
+            scoreNumber.textContent = finalEarnedScore + ' / ' + result.maxScore + ' คะแนน';
+            scoreSubText.textContent =
+                'ถูก ' + result.correctCells + ' จาก ' + result.totalCells + ' ช่อง'
+                + (totalPenalty > 0
+                    ? ' (หักวาดเกิน ' + totalExtraItems + ' จุด = -' + totalPenalty + ' คะแนน)'
+                    : ' (ช่องละ ' + scorePerCell + ' คะแนน)');
+
+            hintEl.innerHTML = '<span class="badge bg-light text-dark border">เกณฑ์ตรวจ: เช็ค Entity ก่อน → ลูปเช็ค Attribute และชนิดคีย์ทีละช่อง (วาดเกินหักจุดละ ' + scorePerCell + ' คะแนน)</span> '
+                             + '<span id="saveScoreBadge" class="badge bg-warning text-dark ms-1">กำลังบันทึกคะแนน...</span>';
+            rowsToRender = result.rows;
+
+            if (QUESTION_ID) {
+                const params = new URLSearchParams();
+                params.append('questionId', QUESTION_ID);
+                params.append('score', String(finalEarnedScore));
+                params.append('maxScore', String(result.maxScore));
+                params.append('answerData', JSON.stringify(STUDENT_DIAGRAM));
+
+                fetch('SaveSubmission_ERDiagram.jsp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                    body: params.toString()
+                })
+                .then(res => res.json())
+                .then(resData => {
+                    const badge = document.getElementById('saveScoreBadge');
+                    if (resData.success) {
+                        if (badge) {
+                            badge.className = 'badge bg-success ms-1';
+                            badge.textContent = 'บันทึกคะแนนลงระบบแล้ว';
+                        }
+                        if (!SHOW_PROCESS_PAGE) {
+                            window.location.replace('StudentsPart.jsp');
+                        }
+                    } else {
+                        if (badge) {
+                            badge.className = 'badge bg-danger ms-1';
+                            badge.textContent = resData.message || 'บันทึกคะแนนไม่สำเร็จ';
+                        }
+                        if (!SHOW_PROCESS_PAGE) {
+                            alert(resData.message || 'บันทึกคะแนนไม่สำเร็จ');
+                            window.location.replace('StudentsPart.jsp');
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error('Save score error:', err);
+                    const badge = document.getElementById('saveScoreBadge');
+                    if (badge) {
+                        badge.className = 'badge bg-danger ms-1';
+                        badge.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ';
+                    }
+                });
+            }
         } else {
-            // กรณียังไม่มีเฉลยในฐานข้อมูล ให้แสดงตารางที่แปลงได้ก่อน
             scoreNumber.textContent = 'ยังไม่มีเฉลย';
             scoreSubText.textContent = 'แปลงได้ ' + studentTables.length + ' ตาราง';
             rowsToRender = studentTables.map(t => ({
@@ -704,15 +943,62 @@
     }
 
     window.goBackToEdit = function () {
-    if (STUDENT_DIAGRAM) {
-        const draftKey = 'er-diagram-draft-' + (QUESTION_ID || 'new');
-        sessionStorage.setItem(draftKey, JSON.stringify(STUDENT_DIAGRAM));
-    }
-    const targetUrl = QUESTION_ID
-        ? 'Design_ERdiagram.jsp?questionId=' + encodeURIComponent(QUESTION_ID) + '&mode=student'
-        : 'Design_ERdiagram.jsp';
-    window.location.href = targetUrl;
+        if (STUDENT_DIAGRAM) {
+            const draftKey = 'er-diagram-draft-' + (QUESTION_ID || 'new');
+            sessionStorage.setItem(draftKey, JSON.stringify(STUDENT_DIAGRAM));
+        }
+        const targetUrl = QUESTION_ID
+            ? 'Design_ERdiagram.jsp?questionId=' + encodeURIComponent(QUESTION_ID) + '&mode=student'
+            : 'Design_ERdiagram.jsp';
+        window.location.href = targetUrl;
     };
+
+    // 2.5 แสดงตารางที่นักศึกษาวาดได้โดยตรง (ยังไม่เทียบเฉลย)
+    function renderStudentOnlyTable(studentTables) {
+        const thead = document.getElementById('studentOnlyTableHead');
+        const tbody = document.getElementById('studentOnlyTableBody');
+        const countBadge = document.getElementById('studentTableCountBadge');
+        if (!thead || !tbody) return;
+
+        const tables = Array.isArray(studentTables) ? studentTables : [];
+        if (countBadge) {
+            countBadge.textContent = tables.length + ' ตาราง';
+        }
+
+        const maxCols = Math.max(
+            5,
+            ...tables.map(t => (t.columns || []).length)
+        );
+
+        let headHtml = '<tr><th class="entity-col">Entity</th>';
+        for (let i = 1; i <= maxCols; i++) {
+            headHtml += '<th>C' + i + '</th>';
+        }
+        headHtml += '</tr>';
+        thead.innerHTML = headHtml;
+
+        if (tables.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="' + (maxCols + 1) + '" class="text-center py-4 text-muted">ไม่พบ Entity ในแผนภาพที่ส่งมา</td></tr>';
+            return;
+        }
+
+        let bodyHtml = '';
+        tables.forEach(t => {
+            const cols = t.columns || [];
+            bodyHtml += '<tr>';
+            bodyHtml += '<td>' + escapeHtml(t.name) + '</td>';
+            for (let i = 0; i < maxCols; i++) {
+                const col = cols[i];
+                if (!col) {
+                    bodyHtml += '<td class="cell-empty">-</td>';
+                } else {
+                    bodyHtml += '<td>' + escapeHtml(formatColumnDisplay(col)) + '</td>';
+                }
+            }
+            bodyHtml += '</tr>';
+        });
+        tbody.innerHTML = bodyHtml;
+    }
 
     renderResult();
 })();

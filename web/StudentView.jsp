@@ -3,7 +3,20 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib tagdir="/WEB-INF/tags/" prefix="mytag"%>
 
+<%!
+    private String escHtml(String value) {
+        if (value == null) return "";
+        return value.replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                    .replace("\"", "&quot;")
+                    .replace("'", "&#39;");
+    }
+%>
+
 <%
+    request.setCharacterEncoding("UTF-8");
+
     String message = "";
     String messageType = "";
     String action = request.getParameter("action");
@@ -44,16 +57,27 @@
             /* ========================= RESET PASSWORD ========================= */
             if ("resetPassword".equals(action)) {
                 String userId = request.getParameter("user_id");
+                String newPassword = request.getParameter("new_password");
+                String confirmPassword = request.getParameter("confirm_password");
 
                 if (userId == null || userId.trim().isEmpty()) {
                     throw new Exception("ไม่พบข้อมูลนักศึกษาที่ต้องการรีเซ็ตรหัสผ่าน");
+                }
+                if (newPassword == null || newPassword.trim().isEmpty()) {
+                    throw new Exception("กรุณากรอกรหัสผ่านใหม่");
+                }
+                if (newPassword.length() > 255) {
+                    throw new Exception("รหัสผ่านใหม่ต้องยาวไม่เกิน 255 ตัวอักษร");
+                }
+                if (confirmPassword == null || !newPassword.equals(confirmPassword)) {
+                    throw new Exception("รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน");
                 }
 
                 String sql = "UPDATE users SET password = ? WHERE id = ? AND role = 'student'";
 
                 actionPs = actionCon.prepareStatement(sql);
-                actionPs.setString(1, "123456");
-                actionPs.setInt(2, Integer.parseInt(userId));
+                actionPs.setString(1, newPassword);
+                actionPs.setInt(2, Integer.parseInt(userId.trim()));
 
                 int result = actionPs.executeUpdate();
 
@@ -68,21 +92,15 @@
                 return;
             }
         }
-
     } catch (Exception e) {
         message = e.getMessage();
         messageType = "danger";
     } finally {
         if (actionPs != null) {
-            try {
-                actionPs.close();
-            } catch (Exception e) {}
+            try { actionPs.close(); } catch (Exception e) {}
         }
-
         if (actionCon != null) {
-            try {
-                actionCon.close();
-            } catch (Exception e) {}
+            try { actionCon.close(); } catch (Exception e) {}
         }
     }
 
@@ -95,7 +113,7 @@
         message = "ไม่พบข้อมูลนักศึกษาที่ต้องการลบ";
         messageType = "danger";
     } else if ("reset".equals(success)) {
-        message = "รีเซ็ตรหัสผ่านเรียบร้อยแล้ว รหัสผ่านใหม่คือ 123456";
+        message = "เปลี่ยนรหัสผ่านนักศึกษาเรียบร้อยแล้ว";
         messageType = "success";
     } else if ("reset_failed".equals(success)) {
         message = "ไม่พบข้อมูลนักศึกษาที่ต้องการรีเซ็ตรหัสผ่าน";
@@ -122,17 +140,16 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap">
 
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet"href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Bootstrap -->
-    <link rel="stylesheet"href="${pageContext.request.contextPath}/css/bootstrap.min.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/bootstrap.min.css">
 
     <!-- Global CSS -->
-    <link rel="stylesheet"href="${pageContext.request.contextPath}/css/global.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css">
 
     <!-- StudentView CSS -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/pages/StudentView.css?v=5">
-
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/pages/StudentView.css">
 </head>
 
 <body>
@@ -175,10 +192,8 @@
 
         <!-- Student Table Card -->
         <div class="main-card student-card">
-
             <div class="controls-bar">
                 <div class="controls-left">
-
                     <div class="filter-group">
                         <i class="bi bi-funnel filter-icon"></i>
                         <span class="filter-label">เลือกเซกชัน</span>
@@ -191,7 +206,6 @@
                         <i class="bi bi-search search-icon"></i>
                         <input type="text" class="custom-input" placeholder="ค้นหารหัสนักศึกษา / ชื่อ...">
                     </div>
-
                 </div>
 
                 <div class="total-badge">
@@ -252,82 +266,67 @@
                                         secName = "-";
                                     }
                         %>
+                                    <tr>
+                                        <td class="student-id"><%= username %></td>
+                                        <td class="student-name"><%= fullName %></td>
 
-                        <tr>
-                            <td class="student-id"><%= username %></td>
-                            <td class="student-name"><%= fullName %></td>
+                                        <td class="text-center">
+                                            <form action="UpdateStudentStatus.jsp" method="post">
+                                                <input type="hidden" name="user_id" value="<%= userId %>">
 
-                            <td class="text-center">
-                                <form action="UpdateStudentStatus.jsp" method="post">
+                                                <div class="status-toggle">
+                                                    <label class="status-option">
+                                                        <input type="radio" name="status" value="ON" <%= "ON".equals(status) ? "checked" : "" %> onchange="this.form.submit()">
+                                                        <span>On</span>
+                                                    </label>
 
-                                    <input type="hidden" name="user_id" value="<%= userId %>">
+                                                    <label class="status-option">
+                                                        <input type="radio" name="status" value="OFF" <%= "OFF".equals(status) ? "checked" : "" %> onchange="this.form.submit()">
+                                                        <span>Off</span>
+                                                    </label>
+                                                </div>
+                                            </form>
+                                        </td>
 
-                                    <div class="status-toggle">
+                                        <td class="text-center student-sec"><%= secName %></td>
 
-                                        <label class="status-option">
-                                            <input type="radio" name="status" value="ON" <%= "ON".equals(status) ? "checked" : "" %> onchange="this.form.submit()">
-                                            <span>On</span>
-                                        </label>
+                                        <!-- RESET PASSWORD -->
+                                        <td class="text-center">
+                                            <button type="button"
+                                                    class="btn-reset-password"
+                                                    onclick="openResetPasswordModal(this)"
+                                                    data-user-id="<%= userId %>"
+                                                    data-username="<%= escHtml(username) %>"
+                                                    data-full-name="<%= escHtml(fullName) %>">
+                                                <i class="bi bi-key"></i> รีเซ็ตรหัสผ่าน
+                                            </button>
+                                        </td>
 
-                                        <label class="status-option">
-                                            <input type="radio" name="status" value="OFF" <%= "OFF".equals(status) ? "checked" : "" %> onchange="this.form.submit()">
-                                            <span>Off</span>
-                                        </label>
+                                        <!-- DELETE -->
+                                        <td class="text-center">
+                                            <form method="post"
+                                                  action="<%= request.getRequestURI() %>"
+                                                  onsubmit="return confirm('คุณต้องการลบนักศึกษารายนี้ใช่หรือไม่?');"
+                                                  class="action-form">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="user_id" value="<%= userId %>">
 
-                                    </div>
-
-                                </form>
-                            </td>
-
-                            <td class="text-center student-sec"><%= secName %></td>
-
-                            <!-- RESET PASSWORD -->
-                            <td class="text-center">
-                                <form method="post"
-                                      action="<%= request.getRequestURI() %>"
-                                      onsubmit="return confirm('ต้องการรีเซ็ตรหัสผ่านใช่หรือไม่?');"
-                                      class="action-form">
-
-                                    <input type="hidden" name="action" value="resetPassword">
-                                    <input type="hidden" name="user_id" value="<%= userId %>">
-
-                                    <button type="submit" class="btn-reset-password">
-                                        <i class="bi bi-key"></i> รีเซ็ตรหัสผ่าน
-                                    </button>
-
-                                </form>
-                            </td>
-
-                            <!-- DELETE -->
-                            <td class="text-center">
-                                <form method="post"
-                                      action="<%= request.getRequestURI() %>"
-                                      onsubmit="return confirm('คุณต้องการลบนักศึกษารายนี้ใช่หรือไม่?');"
-                                      class="action-form">
-
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="user_id" value="<%= userId %>">
-
-                                    <button type="submit" class="btn-delete" title="ลบข้อมูล">
-                                        <i class="bi bi-trash3"></i>
-                                    </button>
-
-                                </form>
-                            </td>
-
-                        </tr>
-
+                                                <button type="submit" class="btn-delete" title="ลบข้อมูล">
+                                                    <i class="bi bi-trash3"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
                         <%
                                 }
 
                                 if (!hasData) {
                         %>
-                        <tr>
-                            <td colspan="7" class="empty-state">ไม่พบข้อมูลนักศึกษาในระบบ</td>
-                        </tr>
+                                    <tr>
+                                        <td colspan="7" class="empty-state">ไม่พบข้อมูลนักศึกษาในระบบ</td>
+                                    </tr>
                         <%
                                 }
-
                             } catch (Exception e) {
                                 out.println("<tr><td colspan='7' class='error-state'>เกิดข้อผิดพลาด: " + e.getMessage() + "</td></tr>");
                             } finally {
@@ -408,9 +407,7 @@
                             <label>รหัสนักศึกษา</label>
                             <div class="input-with-icon">
                                 <i class="fa-solid fa-graduation-cap"></i>
-                                <input type="text"
-                                       name="student_id"
-                                       placeholder="กรอกรหัสนักศึกษา">
+                                <input type="text" name="student_id" placeholder="กรอกรหัสนักศึกษา">
                             </div>
                         </div>
 
@@ -418,9 +415,7 @@
                             <label>ชื่อ-นามสกุล</label>
                             <div class="input-with-icon">
                                 <i class="fa-regular fa-user"></i>
-                                <input type="text"
-                                       name="full_name"
-                                       placeholder="กรอกชื่อ-นามสกุล">
+                                <input type="text" name="full_name" placeholder="กรอกชื่อ-นามสกุล">
                             </div>
                         </div>
 
@@ -428,9 +423,7 @@
                             <label>SEC</label>
                             <div class="input-with-icon">
                                 <i class="fa-solid fa-city"></i>
-                                <input type="text"
-                                       name="sec"
-                                       placeholder="กรอก SEC">
+                                <input type="text" name="sec" placeholder="กรอก SEC">
                             </div>
                         </div>
                     </div>
@@ -446,9 +439,207 @@
 
             </form>
         </div>
+    </div>
 
+    <!-- Reset Password Modal -->
+    <div id="resetPasswordModal" class="rp-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="resetPasswordModalLabel">
+        <div class="rp-modal-dialog">
+            <form method="post" action="<%= request.getRequestURI() %>" id="resetPasswordForm" novalidate>
+                <div class="rp-modal-header">
+                    <h5 id="resetPasswordModalLabel">
+                        <i class="bi bi-key-fill me-2"></i>ตั้งรหัสผ่านใหม่ให้นักศึกษา
+                    </h5>
+                    <button type="button" class="rp-close-btn" onclick="closeResetPasswordModal()" aria-label="Close">&times;</button>
+                </div>
+
+                <div class="rp-modal-body">
+                    <input type="hidden" name="action" value="resetPassword">
+                    <input type="hidden" name="user_id" id="resetUserId">
+
+                    <div class="alert alert-light border mb-3">
+                        <div><strong>รหัสนักศึกษา:</strong> <span id="resetStudentUsername">-</span></div>
+                        <div><strong>ชื่อ-นามสกุล:</strong> <span id="resetStudentName">-</span></div>
+                    </div>
+
+                    <div id="resetPasswordError" class="alert alert-danger py-2" role="alert" style="display: none;"></div>
+
+                    <div class="mb-3">
+                        <label for="newPasswordInput" class="form-label">รหัสผ่านใหม่</label>
+                        <div class="input-group">
+                            <input type="password"
+                                   class="form-control"
+                                   id="newPasswordInput"
+                                   name="new_password"
+                                   placeholder="กรอกรหัสผ่านใหม่"
+                                   maxlength="255"
+                                   autocomplete="new-password"
+                                   required>
+                            <button class="btn btn-outline-secondary toggle-password"
+                                    type="button"
+                                    data-target="newPasswordInput"
+                                    aria-label="แสดงหรือซ่อนรหัสผ่าน">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="confirmPasswordInput" class="form-label">ยืนยันรหัสผ่านใหม่</label>
+                        <div class="input-group">
+                            <input type="password"
+                                   class="form-control"
+                                   id="confirmPasswordInput"
+                                   name="confirm_password"
+                                   placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
+                                   maxlength="255"
+                                   autocomplete="new-password"
+                                   required>
+                            <button class="btn btn-outline-secondary toggle-password"
+                                    type="button"
+                                    data-target="confirmPasswordInput"
+                                    aria-label="แสดงหรือซ่อนรหัสผ่าน">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rp-modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeResetPasswordModal()">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>บันทึกรหัสผ่านใหม่
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script src="js/bootstrap.bundle.min.js"></script>
+    <script>
+        const resetModalEl = document.getElementById('resetPasswordModal');
+        const resetForm = document.getElementById('resetPasswordForm');
+        const resetUserIdInput = document.getElementById('resetUserId');
+        const resetStudentUsername = document.getElementById('resetStudentUsername');
+        const resetStudentName = document.getElementById('resetStudentName');
+        const newPasswordInput = document.getElementById('newPasswordInput');
+        const confirmPasswordInput = document.getElementById('confirmPasswordInput');
+        const resetPasswordError = document.getElementById('resetPasswordError');
+
+        function showResetError(msg) {
+            resetPasswordError.textContent = msg;
+            resetPasswordError.style.display = 'block';
+        }
+
+        function hideResetError() {
+            resetPasswordError.textContent = '';
+            resetPasswordError.style.display = 'none';
+        }
+
+        function resetPasswordVisibility(inputEl) {
+            inputEl.type = 'password';
+            const btn = resetModalEl.querySelector('.toggle-password[data-target="' + inputEl.id + '"]');
+            if (btn) {
+                const icon = btn.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('bi-eye-slash');
+                    icon.classList.add('bi-eye');
+                }
+            }
+        }
+
+        function openResetPasswordModal(button) {
+            if (!resetModalEl || !button) return;
+
+            resetForm.reset();
+            hideResetError();
+            resetPasswordVisibility(newPasswordInput);
+            resetPasswordVisibility(confirmPasswordInput);
+
+            resetUserIdInput.value = button.getAttribute('data-user-id') || '';
+            resetStudentUsername.textContent = button.getAttribute('data-username') || '-';
+            resetStudentName.textContent = button.getAttribute('data-full-name') || '-';
+
+            resetModalEl.classList.add('is-open');
+            resetModalEl.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+
+            setTimeout(function () {
+                newPasswordInput.focus();
+            }, 50);
+        }
+
+        function closeResetPasswordModal() {
+            if (!resetModalEl) return;
+            resetModalEl.classList.remove('is-open');
+            resetModalEl.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        if (resetModalEl) {
+            resetModalEl.addEventListener('click', function (event) {
+                if (event.target === resetModalEl) {
+                    closeResetPasswordModal();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && resetModalEl && resetModalEl.classList.contains('is-open')) {
+                closeResetPasswordModal();
+            }
+        });
+
+        document.querySelectorAll('#resetPasswordModal .toggle-password').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const targetId = btn.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                const icon = btn.querySelector('i');
+                if (!input || !icon) return;
+
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('bi-eye');
+                    icon.classList.add('bi-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('bi-eye-slash');
+                    icon.classList.add('bi-eye');
+                }
+            });
+        });
+
+        if (resetForm) {
+            resetForm.addEventListener('submit', function (event) {
+                const newPass = newPasswordInput.value;
+                const confirmPass = confirmPasswordInput.value;
+
+                if (!resetUserIdInput.value.trim()) {
+                    event.preventDefault();
+                    showResetError('ไม่พบรหัสนักศึกษา กรุณาปิดหน้าต่างแล้วลองใหม่');
+                    return;
+                }
+                if (newPass.trim() === '') {
+                    event.preventDefault();
+                    showResetError('กรุณากรอกรหัสผ่านใหม่');
+                    newPasswordInput.focus();
+                    return;
+                }
+                if (newPass.length > 255) {
+                    event.preventDefault();
+                    showResetError('รหัสผ่านใหม่ต้องยาวไม่เกิน 255 ตัวอักษร');
+                    newPasswordInput.focus();
+                    return;
+                }
+                if (newPass !== confirmPass) {
+                    event.preventDefault();
+                    showResetError('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน');
+                    confirmPasswordInput.focus();
+                    return;
+                }
+
+                hideResetError();
+            });
+        }
+    </script>
 </body>
 </html>
